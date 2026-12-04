@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedHood Reads — 2026-12-04 16:00</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #C1121F; --red-dim: #8B0D16; --cream: #F5F0E8; --gold: #B8975A;
+    --dark: #0A0A0A; --charcoal: #111111; --mid: #1C1C1C;
+    --wire: rgba(255,255,255,0.06); --text-muted: rgba(245,240,232,0.45);
+    --purple: #7B4FD6; --pink: #E8517A; --tangerine: #F47B3A;
+  }
+  body { background: var(--dark); font-family: "IBM Plex Mono", monospace; color: var(--cream);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 32px 16px; overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.6; }
+  .card { position: relative; width: 100%; max-width: 900px; background: var(--charcoal);
+    border: 1px solid rgba(123,79,214,0.3); z-index: 1; overflow: hidden;
+    box-shadow: 0 0 40px rgba(123,79,214,0.06), 0 0 80px rgba(232,81,122,0.03); }
+  .card::before { content: ""; position: absolute; top: -60px; right: -60px; width: 200px;
+    height: 200px; background: linear-gradient(135deg, var(--purple), var(--pink));
+    transform: rotate(45deg); opacity: 0.1; }
+  .topbar { display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 28px; border-bottom: 1px solid rgba(123,79,214,0.15);
+    background: rgba(123,79,214,0.04); }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--pink);
+    animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(232,81,122,0.5); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 5px rgba(232,81,122,0); }
+  }
+  .topbar-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--pink); font-weight: 500; }
+  .topbar-date { font-size: 9px; letter-spacing: 0.1em; color: var(--text-muted); }
+  .ticker-wrap { overflow: hidden; border-bottom: 1px solid var(--wire);
+    background: var(--mid); padding: 7px 0; }
+  .ticker-inner { display: flex; gap: 0; animation: ticker 28s linear infinite; white-space: nowrap; }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .tick-item { display: inline-flex; align-items: center; gap: 6px; padding: 0 24px;
+    font-size: 9.5px; letter-spacing: 0.08em; border-right: 1px solid var(--wire); }
+  .tick-sym { color: var(--tangerine); font-weight: 500; }
+  .tick-val { color: var(--cream); }
+  .tick-chg { font-size: 8.5px; color: var(--text-muted); }
+  .up { color: #4CAF50; } .down { color: var(--red); }
+  .hero { padding: 44px 40px 36px; position: relative; border-bottom: 1px solid var(--wire); }
+  .issue-line { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .issue-num { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-muted); }
+  .issue-rule { flex: 1; height: 1px; background: linear-gradient(to right, var(--wire), transparent); }
+  .masthead { font-family: "Playfair Display", serif; font-weight: 900;
+    font-size: clamp(48px, 8vw, 80px); line-height: 0.9; letter-spacing: -0.02em;
+    color: var(--cream); margin-bottom: 6px; }
+  .masthead .red-accent { color: var(--red); font-style: italic; }
+  .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px;
+              font-family: "IBM Plex Mono", monospace; font-size: 9px; letter-spacing: 0.22em;
+              text-transform: uppercase; }
+  .site-nav a { color: var(--text-muted); text-decoration: none; border-bottom: 1px solid transparent;
+                padding-bottom: 2px; transition: color .15s, border-color .15s; }
+  .site-nav a:hover { color: var(--cream); border-bottom-color: var(--gold); }
+  .site-nav .site-nav-cta { color: var(--cream); border: 1px solid var(--red);
+                            padding: 4px 10px; border-radius: 2px; }
+  .site-nav .site-nav-cta:hover { background: var(--red); color: #fff; border-bottom-color: var(--red); }
+  .sub-masthead { font-family: "IBM Plex Mono", monospace; font-size: 9px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--tangerine); margin-bottom: 28px; }
+  .headline-block { max-width: 620px; }
+  .headline { font-family: "DM Serif Display", serif; font-size: clamp(18px, 3.2vw, 26px);
+    line-height: 1.3; color: var(--cream); margin-bottom: 14px; font-style: italic; }
+  .deck { font-size: 10.5px; line-height: 1.7; color: var(--text-muted);
+    letter-spacing: 0.03em; max-width: 540px; }
+  .corner-deco { position: absolute; top: 44px; right: 40px; text-align: right; }
+  .corner-deco .vol-label { font-size: 8px; letter-spacing: 0.2em; color: var(--text-muted);
+    text-transform: uppercase; }
+  .corner-deco .vol-num { font-family: "Playfair Display", serif; font-size: 52px;
+    font-weight: 900; color: rgba(123,79,214,0.15); line-height: 1; letter-spacing: -0.04em; }
+  .grid-section { display: grid; grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--wire); }
+  .grid-col { padding: 22px 24px; border-right: 1px solid var(--wire); position: relative; }
+  .grid-col:last-child { border-right: none; }
+  .col-tag { font-size: 7.5px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--pink); margin-bottom: 10px; font-weight: 500; }
+  .col-title { font-family: "Playfair Display", serif; font-size: 15px; font-weight: 700;
+    line-height: 1.25; margin-bottom: 10px; color: var(--cream); }
+  .col-body { font-size: 9.5px; line-height: 1.75; color: var(--text-muted); }
+  .sparkline { margin-top: 14px; height: 32px; display: flex; align-items: flex-end; gap: 2px; }
+  .bar { flex: 1; background: var(--wire); border-radius: 1px; }
+  .bar.hi { background: rgba(244,123,58,0.55); }
+  .bar.lo { background: rgba(193,18,31,0.5); }
+  .bar.mid-hi { background: rgba(232,81,122,0.45); }
+  .metrics-strip { display: grid; grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--wire); }
+  .metric { padding: 16px 20px; border-right: 1px solid var(--wire); position: relative; }
+  .metric:last-child { border-right: none; }
+  .metric-label { font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 5px; }
+  .metric-val { font-family: "Playfair Display", serif; font-size: 20px; font-weight: 700;
+    color: var(--cream); line-height: 1; margin-bottom: 3px; }
+  .metric-delta { font-size: 9px; letter-spacing: 0.05em; }
+  .metric-delta.up { color: #4CAF50; }
+  .metric-delta.dn { color: var(--red); }
+  .metric-delta.neutral { color: var(--tangerine); }
+  .thought-block { padding: 26px 40px; border-bottom: 1px solid var(--wire);
+    display: grid; grid-template-columns: 3px 1fr; gap: 22px; align-items: start; }
+  .thought-rule { background: linear-gradient(to bottom, var(--purple), var(--pink), transparent);
+    height: 100%; min-height: 60px; }
+  .thought-label { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 8px; font-weight: 500; }
+  .thought-q { font-family: "DM Serif Display", serif; font-size: 18px; font-style: italic;
+    line-height: 1.4; color: var(--cream); margin-bottom: 10px; }
+  .thought-body { font-size: 9.5px; line-height: 1.75; color: var(--text-muted); }
+  .links-section { padding: 22px 28px; border-bottom: 1px solid var(--wire); }
+  .links-header { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 14px; font-weight: 500; }
+  .links-table { border-collapse: collapse; width: 100%; font-size: 9px; }
+  .links-table th { color: rgba(245,240,232,0.3); text-align: left; padding: 5px 10px;
+    border-bottom: 1px solid var(--wire); letter-spacing: 0.1em; font-weight: 400; }
+  .links-table td { padding: 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: top; }
+  .ts { color: var(--text-muted); white-space: nowrap; width: 120px; }
+  .author { color: var(--tangerine); white-space: nowrap; width: 140px; }
+  .links-table a { color: var(--pink); text-decoration: none; word-break: break-all; }
+  .links-table a:hover { text-decoration: underline; color: var(--cream); }
+  .feed-num { color: var(--text-muted); width: 28px; text-align: right; padding-right: 14px; font-size: 8px; letter-spacing: 0.05em; }
+  .feed-link { color: var(--purple) !important; text-decoration: none !important; border-bottom: 1px solid rgba(123,79,214,0.4); }
+  .feed-link:hover { color: var(--cream) !important; }
+  tr:target { background: rgba(123,79,214,0.08); outline: 1px solid rgba(123,79,214,0.3); }
+  .embeds-section { padding: 22px 28px; border-bottom: 1px solid var(--wire); }
+  /* ---- SIGINT signal cards (tactical trade-reference look) ---- */
+  .tweet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+    gap: 14px; align-items: stretch; }
+  .tweet-embed { min-width: 0; display: flex; }
+  .tweet-embed:target .tw-card { outline: 1px solid rgba(184,151,90,0.55); outline-offset: 2px; }
+  .tw-card { position: relative; display: flex; flex-direction: column; width: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012));
+    border: 1px solid var(--wire); border-left: 2px solid var(--tangerine);
+    padding: 12px 14px; font-size: 10px; line-height: 1.65;
+    color: rgba(245,240,232,0.78); transition: border-color .15s, transform .15s; }
+  .tw-card::before, .tw-card::after { content: ""; position: absolute; width: 7px; height: 7px;
+    border-color: rgba(244,123,58,0.5); pointer-events: none; }
+  .tw-card::before { top: 4px; right: 4px; border-top: 1px solid; border-right: 1px solid; }
+  .tw-card::after  { bottom: 4px; left: 4px; border-bottom: 1px solid; border-left: 1px solid; }
+  .tw-card:hover { border-left-color: var(--cream); transform: translateY(-1px); }
+  .tw-card-cited { border-left: 2px solid var(--gold);
+    background: linear-gradient(180deg, rgba(184,151,90,0.10), rgba(184,151,90,0.02));
+    box-shadow: inset 0 0 0 1px rgba(184,151,90,0.15); }
+  .tw-card-cited::before, .tw-card-cited::after { border-color: rgba(184,151,90,0.7); }
+  .tw-head { display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; margin-bottom: 7px; }
+  .tw-handle { color: var(--tangerine); font-weight: 500; letter-spacing: 0.05em; }
+  .tw-meta { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tw-cited { font-size: 7px; letter-spacing: 0.18em; color: var(--gold); font-weight: 600;
+    border: 1px solid rgba(184,151,90,0.45); padding: 1px 5px; background: rgba(184,151,90,0.08); }
+  .tw-ts { color: var(--text-muted); font-size: 8px; letter-spacing: 0.04em; }
+  .tw-body { color: rgba(245,240,232,0.82); flex: 1; }
+  .tw-link { display: inline-block; margin-top: 10px; font-size: 8px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--pink); text-decoration: none;
+    border-top: 1px solid var(--wire); padding-top: 7px; }
+  .tw-link:hover { color: var(--cream); }
+  .footer { display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px; background: rgba(193,18,31,0.04); }
+  .footer-left { font-size: 8.5px; color: var(--text-muted); letter-spacing: 0.1em; }
+  .footer-left span { color: var(--pink); }
+  .footer-right { display: flex; align-items: center; gap: 18px; }
+  .footer-tag { font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text-muted); padding: 4px 10px; border: 1px solid var(--wire); }
+  .footer-tag.active { border-color: rgba(123,79,214,0.5); color: var(--purple); }
+  .scanline { position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px); pointer-events: none; }
+  .bear-label { font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--pink); margin-top: 14px; margin-bottom: 5px; font-weight: 500; }
+  .bear-body { font-size: 9px; line-height: 1.7; color: rgba(245,240,232,0.38); }
+  .conviction-tag { margin-top: 7px; font-size: 8.5px; letter-spacing: 0.08em;
+    color: var(--tangerine); font-weight: 500; }
+  .thought-bear-label { font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--pink); margin-top: 16px; margin-bottom: 6px; font-weight: 500; }
+  .thought-bear { font-size: 9.5px; line-height: 1.75; color: var(--text-muted); }
+  .thought-conviction { margin-top: 8px; font-size: 9px; letter-spacing: 0.08em;
+    color: var(--tangerine); font-weight: 500; }
+  .synopsis-section { padding: 28px 40px; border-bottom: 1px solid var(--wire);
+    background: rgba(123,79,214,0.03); }
+  .synopsis-label { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 6px; font-weight: 500; }
+  .synopsis-byline { font-size: 8px; color: var(--text-muted); letter-spacing: 0.08em;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--wire); }
+  .synopsis-body { column-count: 2; column-gap: 36px; }
+  .synopsis-para { font-size: 10px; line-height: 1.8; color: var(--cream);
+    margin-bottom: 14px; letter-spacing: 0.02em; text-align: justify; }
+  .synopsis-para:first-child::first-letter { font-family: "Playfair Display", serif;
+    font-size: 2.8em; font-weight: 900; float: left; line-height: 0.8;
+    margin: 4px 8px 0 0; color: var(--purple); }
+  @media (max-width: 600px) { .synopsis-body { column-count: 1; } }
+  .trading-section { padding: 22px 28px; border-bottom: 1px solid var(--wire); }
+  .trading-label { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--tangerine); margin-bottom: 14px; font-weight: 500; }
+  .trading-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+  .tc-card { flex: 1; min-width: 180px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--wire); padding: 14px 16px; }
+  .tc-header { display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; }
+  .tc-sym { font-family: "Playfair Display", serif; font-size: 18px; font-weight: 700;
+    color: var(--cream); }
+  .tc-rec { font-size: 8px; letter-spacing: 0.2em; font-weight: 600;
+    padding: 3px 8px; border: 1px solid; }
+  .rec-in  { color: #4CAF50; border-color: rgba(76,175,80,0.4); background: rgba(76,175,80,0.07); }
+  .rec-out { color: var(--red); border-color: rgba(193,18,31,0.4); background: rgba(193,18,31,0.07); }
+  .rec-neutral { color: var(--tangerine); border-color: rgba(244,123,58,0.4); background: rgba(244,123,58,0.07); }
+  .tc-price { font-size: 15px; font-weight: 500; color: var(--cream);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .tc-trend { font-size: 9px; letter-spacing: 0.05em; }
+  .tc-row { display: flex; justify-content: space-between; align-items: baseline;
+    padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .tc-lbl { font-size: 8px; letter-spacing: 0.1em; color: var(--text-muted); }
+  .tc-val { font-size: 8.5px; color: var(--cream); text-align: right; }
+  .tc-badge { font-size: 7px; letter-spacing: 0.12em; color: var(--tangerine);
+    border: 1px solid rgba(244,123,58,0.35); padding: 1px 4px; margin-left: 4px; }
+  .tc-ts { font-size: 7px; color: var(--text-muted); margin-top: 8px;
+    letter-spacing: 0.05em; text-align: right; }
+  .regime-panel { padding: 22px 28px; border-bottom: 1px solid var(--wire);
+    background: rgba(0,229,160,0.015); }
+  .regime-panel-label { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: #00e5a0; margin-bottom: 12px; font-weight: 500; }
+  .regime-badge-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+    flex-wrap: wrap; }
+  .regime-badge { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.2em; padding: 5px 14px; border: 1px solid; }
+  .regime-desc { font-size: 9px; color: var(--text-muted); letter-spacing: 0.08em; }
+  .regime-warn { font-size: 8px; color: #ff9a3c; letter-spacing: 0.1em;
+    border: 1px solid rgba(255,154,60,0.4); padding: 3px 8px; background: rgba(255,154,60,0.07); }
+  .regime-metrics { display: flex; gap: 0; border: 1px solid var(--wire); }
+  .rm { flex: 1; padding: 10px 14px; border-right: 1px solid var(--wire); }
+  .rm:last-child { border-right: none; }
+  .rm-lbl { font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 5px; }
+  .rm-val { font-family: "Playfair Display", serif; font-size: 18px; font-weight: 700;
+    color: var(--cream); line-height: 1; margin-bottom: 3px; }
+  .rm-sub { font-size: 7.5px; color: var(--text-muted); letter-spacing: 0.05em; }
+  /* ---- Tactical framing: reticle corners + classification banner ---- */
+  .reticle { position: absolute; width: 16px; height: 16px; z-index: 3; pointer-events: none;
+    border-color: rgba(244,123,58,0.55); }
+  .reticle.tl { top: 6px; left: 6px; border-top: 1px solid; border-left: 1px solid; }
+  .reticle.tr { top: 6px; right: 6px; border-top: 1px solid; border-right: 1px solid; }
+  .reticle.bl { bottom: 6px; left: 6px; border-bottom: 1px solid; border-left: 1px solid; }
+  .reticle.br { bottom: 6px; right: 6px; border-bottom: 1px solid; border-right: 1px solid; }
+  .classbar { display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 28px; background: repeating-linear-gradient(45deg,
+      rgba(193,18,31,0.12) 0 10px, rgba(193,18,31,0.04) 10px 20px);
+    border-bottom: 1px solid rgba(193,18,31,0.25);
+    font-size: 7.5px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); }
+  .classbar .cb-mid { color: rgba(245,240,232,0.55); letter-spacing: 0.2em; }
+  @media (max-width: 600px) { .classbar .cb-mid { display: none; } }
+  .posture-pill { font-size: 7.5px; letter-spacing: 0.18em; font-weight: 600;
+    padding: 2px 8px; border: 1px solid; margin-left: 6px; }
+  #dataAge { color: var(--tangerine); }
+  /* ---- collapsible sections (native <details>) ---- */
+  details.sec { padding: 0; border-bottom: 1px solid var(--wire); }
+  details.sec > summary { list-style: none; cursor: pointer; display: flex;
+    align-items: center; justify-content: space-between; gap: 12px; padding: 18px 28px 0; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  .sec-summary .links-header { margin-bottom: 0; }
+  .sec-chevron { color: var(--text-muted); font-size: 10px; transition: transform .2s; }
+  details.sec[open] > summary .sec-chevron { transform: rotate(180deg); }
+  details.sec > .tweet-grid, details.sec > .cmdbar { margin: 14px 28px 22px; }
+  details.sec > table.links-table { margin: 8px 28px 20px; width: calc(100% - 56px); }
+  /* ---- command bar (signal filter HUD) ---- */
+  .cmdbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 12px; border: 1px solid var(--wire); background: rgba(255,255,255,0.02); }
+  .cmd-input { flex: 1; min-width: 150px; background: rgba(0,0,0,0.3); border: 1px solid var(--wire);
+    color: var(--cream); font-family: "IBM Plex Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; padding: 6px 9px; }
+  .cmd-input::placeholder { color: var(--text-muted); letter-spacing: 0.18em; }
+  .cmd-input:focus { outline: none; border-color: rgba(244,123,58,0.6); }
+  .cmd-btn, .cmd-select { background: rgba(0,0,0,0.3); border: 1px solid var(--wire);
+    color: var(--text-muted); font-family: "IBM Plex Mono", monospace; font-size: 8px;
+    letter-spacing: 0.16em; text-transform: uppercase; padding: 6px 10px; cursor: pointer; }
+  .cmd-btn:hover, .cmd-select:hover { color: var(--cream); border-color: rgba(244,123,58,0.5); }
+  .cmd-btn.on { color: var(--gold); border-color: rgba(184,151,90,0.6); background: rgba(184,151,90,0.1); }
+  .cmd-count { font-size: 8px; letter-spacing: 0.12em; color: var(--text-muted); margin-left: auto; }
+  .cmd-link { text-decoration: none; }
+  .seen-tag { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #a78bfa; margin: 2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="scanline"></div>
+  <div class="reticle tl"></div><div class="reticle tr"></div>
+  <div class="reticle bl"></div><div class="reticle br"></div>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="pulse"></div>
+      <span class="topbar-label">RedHood Reads &middot; Cloud Edition</span>
+      <span class="posture-pill" style="color:#f5a623;border-color:#f5a62355;background:#f5a62314">POSTURE&nbsp;&middot;&nbsp;TIGHTENED</span>
+    </div>
+    <span class="topbar-date">Friday, 04 December 2026 &nbsp;|&nbsp; Week 49 &middot; <span id="dataAge" data-runts="2026-12-04T16:00:33">live</span></span>
+  </div>
+
+  <div class="classbar">
+    <span>// SIGNAL INTELLIGENCE</span>
+    <span class="cb-mid">TRADE REFERENCE &middot; HANDLE WITH DISCRETION</span>
+    <span>NOT FINANCIAL ADVICE //</span>
+  </div>
+
+  <div class="ticker-wrap"><div class="ticker-inner">
+    <span class="tick-item"><span class="tick-sym">BTC/USD</span><span class="tick-val down">$51,043</span><span class="tick-chg down">-3.26%</span></span>
+    <span class="tick-item"><span class="tick-sym">$BLSH</span><span class="tick-val up">$17.76</span><span class="tick-chg up">+2.19%</span></span>
+    <span class="tick-item"><span class="tick-sym">$NVDA</span><span class="tick-val down">$137.29</span><span class="tick-chg down">-8.82%</span></span>
+    <span class="tick-item"><span class="tick-sym">S&P 500</span><span class="tick-val down">7,311</span><span class="tick-chg down">-1.28%</span></span>
+    <span class="tick-item"><span class="tick-sym">WTI</span><span class="tick-val down">$82.06</span><span class="tick-chg down">-2.73%</span></span>
+    <span class="tick-item"><span class="tick-sym">GOLD</span><span class="tick-val down">$3,763</span><span class="tick-chg down">-0.21%</span></span>
+    <span class="tick-item"><span class="tick-sym">VIX</span><span class="tick-val up">20.68</span><span class="tick-chg up">+12.03%</span></span>
+    <span class="tick-item"><span class="tick-sym">10YR UST</span><span class="tick-val down">5.000</span><span class="tick-chg down">-1.50%</span></span>
+    <span class="tick-item"><span class="tick-sym">USD/CAD</span><span class="tick-val down">1.4209</span><span class="tick-chg down">-0.16%</span></span>
+    <span class="tick-item"><span class="tick-sym">BTC/USD</span><span class="tick-val down">$51,043</span><span class="tick-chg down">-3.26%</span></span>
+    <span class="tick-item"><span class="tick-sym">$BLSH</span><span class="tick-val up">$17.76</span><span class="tick-chg up">+2.19%</span></span>
+    <span class="tick-item"><span class="tick-sym">$NVDA</span><span class="tick-val down">$137.29</span><span class="tick-chg down">-8.82%</span></span>
+    <span class="tick-item"><span class="tick-sym">S&P 500</span><span class="tick-val down">7,311</span><span class="tick-chg down">-1.28%</span></span>
+    <span class="tick-item"><span class="tick-sym">WTI</span><span class="tick-val down">$82.06</span><span class="tick-chg down">-2.73%</span></span>
+    <span class="tick-item"><span class="tick-sym">GOLD</span><span class="tick-val down">$3,763</span><span class="tick-chg down">-0.21%</span></span>
+    <span class="tick-item"><span class="tick-sym">VIX</span><span class="tick-val up">20.68</span><span class="tick-chg up">+12.03%</span></span>
+    <span class="tick-item"><span class="tick-sym">10YR UST</span><span class="tick-val down">5.000</span><span class="tick-chg down">-1.50%</span></span>
+    <span class="tick-item"><span class="tick-sym">USD/CAD</span><span class="tick-val down">1.4209</span><span class="tick-chg down">-0.16%</span></span>
+  </div></div>
+
+  <div class="hero">
+    <div class="issue-line">
+      <span class="issue-num">Run &middot; 12.0h window &middot; 2026-12-04 16:00</span>
+      <div class="issue-rule"></div>
+    </div>
+    <div class="masthead">Red<span class="red-accent">Hood</span><br>Reads</div>
+    <div class="sub-masthead">Markets &middot; Macro &middot; Intelligence</div>
+    <div class="site-nav">
+      <a class="site-nav-cta" href="terminal.html">&#9632; OPEN THE TERMINAL</a>
+      <a href="timeline.html">TIMELINE</a>
+      <a href="cards.html">SIGNAL HISTORY</a>
+    </div>
+    <div class="headline-block">
+      <div class="headline">OpenAI Revenue Stall Cracks AI Capex Chain</div>
+      <div class="deck">The WSJ report that OpenAI ended November near $50B annualized revenue, roughly 20% below its internal target, hit every layer of the order book built on its spend: Broadcom -8%, AMD -9%, CoreWeave -11%, Vertiv -7.5%, Seagate -8%, and about…</div>
+    </div>
+    <div class="corner-deco">
+      <div class="vol-label">Day</div>
+      <div class="vol-num">04</div>
+    </div>
+  </div>
+
+  <div class="metrics-strip"><div class="metric"><div class="metric-label">Feeds Collected</div><div class="metric-val">773</div><div class="metric-delta neutral">12.0h window</div></div>
+<div class="metric"><div class="metric-label">OpenAI Revenue Stall Crack…</div><div class="metric-val" style="color:#C1121F">8/10</div><div class="metric-delta dn">HIGH entropy</div></div>
+<div class="metric"><div class="metric-label">Nvidia Governance Storm: C…</div><div class="metric-val" style="color:#C1121F">9/10</div><div class="metric-delta dn">HIGH entropy</div></div>
+<div class="metric"><div class="metric-label">Negative Payrolls Collide …</div><div class="metric-val" style="color:#C1121F">9/10</div><div class="metric-delta dn">HIGH entropy</div></div>
+<div class="metric"><div class="metric-label">Quantum Scare Keeps Crypto…</div><div class="metric-val" style="color:#B8975A">7/10</div><div class="metric-delta neutral">MEDIUM entropy</div></div>
+<div class="metric"><div class="metric-label">Rotation Toward Non-AI Def…</div><div class="metric-val" style="color:#B8975A">6/10</div><div class="metric-delta neutral">MEDIUM entropy</div></div>
+<div class="metric"><div class="metric-label">Narratives</div><div class="metric-val">5</div><div class="metric-delta neutral">Extracted</div></div></div>
+
+  
+<section class="rh-term" aria-label="RedHood Terminal preview">
+  <style>
+  .rh-term { --rh-ink:#F5F0E8; --rh-mut:rgba(245,240,232,0.45); --rh-wire:rgba(255,255,255,0.09);
+    --rh-red:#C1121F; --rh-gold:#B8975A; --rh-bg:#0C0C0C; --rh-panel:#131313;
+    font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace; color:var(--rh-ink);
+    background:var(--rh-bg); border:1px solid var(--rh-wire); border-radius:3px;
+    margin:28px 0; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .rh-term * { box-sizing:border-box; }
+  .rh-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:7px 12px; background:linear-gradient(180deg,#171717,var(--rh-panel));
+    border-bottom:1px solid var(--rh-wire); }
+  .rh-hood { width:10px; height:10px; background:var(--rh-red); flex:none;
+    clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); }
+  .rh-name { font-size:11px; font-weight:700; letter-spacing:0.16em; }
+  .rh-name em { font-style:normal; color:var(--rh-red); }
+  .rh-tag { font-size:8.5px; letter-spacing:0.22em; color:var(--rh-mut); }
+  .rh-chip { display:flex; align-items:center; gap:6px; margin-left:auto;
+    border:1px solid var(--rh-wire); padding:2px 8px; font-size:9px; letter-spacing:0.08em; }
+  .rh-dot { width:6px; height:6px; border-radius:50%; background:#D9B870; flex:none; }
+  .rh-strip { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+    padding:5px 12px; font-size:8.5px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--rh-gold); border-bottom:1px solid var(--rh-wire); }
+  .rh-strip .rh-dim { color:var(--rh-mut); letter-spacing:0.06em; text-transform:none;
+    font-size:9px; margin-left:auto; }
+  .rh-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr));
+    gap:1px; background:var(--rh-wire); }
+  .rh-tile { display:block; padding:7px 10px 6px; background:var(--rh-panel);
+    text-decoration:none; color:inherit; transition:background .15s; }
+  .rh-tile:hover { background:#1B1B1B; }
+  .rh-sym { display:block; font-size:10px; font-weight:600; letter-spacing:0.06em;
+    color:var(--rh-gold); margin-bottom:2px; }
+  .rh-spark { display:block; width:100%; height:26px; margin:1px 0 3px; }
+  .rh-px { font-size:13px; font-weight:600; margin-right:6px; }
+  .rh-chg { font-size:10px; }
+  .rh-term .up { color:#2AA198; } .rh-term .dn { color:#D83A3A; }
+  .rh-term .flat { color:var(--rh-mut); }
+  .rh-body { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:0;
+    border-top:1px solid var(--rh-wire); }
+  @media (max-width:640px) { .rh-body { grid-template-columns:minmax(0,1fr); } }
+  .rh-col { padding:9px 12px; min-width:0; }
+  .rh-col + .rh-col { border-left:1px solid var(--rh-wire); }
+  @media (max-width:640px) { .rh-col + .rh-col { border-left:0; border-top:1px solid var(--rh-wire); } }
+  .rh-h { font-size:8.5px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--rh-mut); margin:0 0 6px; }
+  .rh-term ul { list-style:none; margin:0; padding:0; }
+  .rh-term li { display:flex; align-items:baseline; gap:7px; padding:2px 0;
+    border-bottom:1px solid rgba(255,255,255,0.045); font-size:10.5px; }
+  .rh-term li:last-child { border-bottom:0; }
+  .rh-grade { flex:none; width:17px; text-align:center; font-size:9px; font-weight:700;
+    color:#0C0C0C; background:var(--rh-gold); border-radius:2px; }
+  .rh-g-A,.rh-g-A- { background:#F0D9A8; } .rh-g-B { background:#D9B870; }
+  .rh-g-C { background:#B8975A; } .rh-g-D { background:#8E7342; }
+  .rh-g-na { background:rgba(255,255,255,0.14); color:var(--rh-ink); }
+  .rh-nt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rh-nm { margin-left:auto; color:var(--rh-mut); font-size:9px; flex:none; }
+  .rh-kv { font-size:10px; color:var(--rh-mut); line-height:1.7; }
+  .rh-kv b { color:var(--rh-ink); font-weight:600; }
+  .rh-foot { display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:9px 12px; border-top:1px solid var(--rh-wire); background:var(--rh-panel); }
+  .rh-cta { display:inline-flex; align-items:center; gap:7px; background:var(--rh-red);
+    color:#fff; text-decoration:none; font-size:10px; font-weight:700; letter-spacing:0.14em;
+    padding:7px 14px; border-radius:2px; transition:filter .15s; }
+  .rh-cta:hover { filter:brightness(1.18); }
+  .rh-ghost { background:none; border:1px solid var(--rh-wire); color:var(--rh-mut);
+    font:inherit; font-size:9.5px; letter-spacing:0.1em; padding:6px 11px; border-radius:2px;
+    cursor:pointer; }
+  .rh-ghost:hover { color:var(--rh-ink); border-color:var(--rh-gold); }
+  .rh-note { font-size:9px; color:var(--rh-mut); margin-left:auto; }
+  .rh-frame { width:100%; height:78vh; min-height:460px; border:0;
+    border-top:1px solid var(--rh-wire); display:block; background:var(--rh-bg); }
+  </style>
+
+  <div class="rh-bar">
+    <span class="rh-hood"></span>
+    <span class="rh-name">RED<em>HOOD</em></span>
+    <span class="rh-tag">TERMINAL</span>
+    <span class="rh-chip"><span class="rh-dot"></span>CHOPPY
+      &middot; T +27.4% &middot; x0.35
+      </span>
+  </div>
+
+  <div class="rh-strip">
+    <span>Watchlist</span>
+    <span class="rh-dim">sparkline = last 60 sessions &middot; price &amp; change = latest close</span>
+  </div>
+  <div class="rh-grid"><a class="rh-tile" href="terminal.html" title="Open NVDA in the terminal"><span class="rh-sym">NVDA</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,6.1 L1.8,7.5 L3.7,7.2 L5.5,6.9 L7.3,5.9 L9.2,5.3 L11.0,4.3 L12.8,4.0 L14.6,4.7 L16.5,4.8 L18.3,4.7 L20.1,4.0 L22.0,4.3 L23.8,4.1 L25.6,3.6 L27.5,3.0 L29.3,2.1 L31.1,2.0 L32.9,2.3 L34.8,3.7 L36.6,3.9 L38.4,4.5 L40.3,4.1 L42.1,5.5 L43.9,6.3 L45.8,6.9 L47.6,6.3 L49.4,6.4 L51.3,5.3 L53.1,7.2 L54.9,7.5 L56.7,6.5 L58.6,6.1 L60.4,6.6 L62.2,6.9 L64.1,8.7 L65.9,9.2 L67.7,8.3 L69.6,9.6 L71.4,13.2 L73.2,12.2 L75.1,13.7 L76.9,15.6 L78.7,14.7 L80.5,16.1 L82.4,16.8 L84.2,18.1 L86.0,18.2 L87.9,19.1 L89.7,20.0 L91.5,24.0 L93.4,16.4 L95.2,18.2 L97.0,19.4 L98.8,19.2 L100.7,18.8 L102.5,18.0 L104.3,18.9 L106.2,19.2 L108.0,21.7 L108.0,26.0 L0,26.0 Z" fill="#D83A3A" opacity="0.13"/><path d="M0.0,6.1 L1.8,7.5 L3.7,7.2 L5.5,6.9 L7.3,5.9 L9.2,5.3 L11.0,4.3 L12.8,4.0 L14.6,4.7 L16.5,4.8 L18.3,4.7 L20.1,4.0 L22.0,4.3 L23.8,4.1 L25.6,3.6 L27.5,3.0 L29.3,2.1 L31.1,2.0 L32.9,2.3 L34.8,3.7 L36.6,3.9 L38.4,4.5 L40.3,4.1 L42.1,5.5 L43.9,6.3 L45.8,6.9 L47.6,6.3 L49.4,6.4 L51.3,5.3 L53.1,7.2 L54.9,7.5 L56.7,6.5 L58.6,6.1 L60.4,6.6 L62.2,6.9 L64.1,8.7 L65.9,9.2 L67.7,8.3 L69.6,9.6 L71.4,13.2 L73.2,12.2 L75.1,13.7 L76.9,15.6 L78.7,14.7 L80.5,16.1 L82.4,16.8 L84.2,18.1 L86.0,18.2 L87.9,19.1 L89.7,20.0 L91.5,24.0 L93.4,16.4 L95.2,18.2 L97.0,19.4 L98.8,19.2 L100.7,18.8 L102.5,18.0 L104.3,18.9 L106.2,19.2 L108.0,21.7" fill="none" stroke="#D83A3A" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">137.23</span><span class="rh-chg dn">&#9660; -8.86%</span></a><a class="rh-tile" href="terminal.html" title="Open AAPL in the terminal"><span class="rh-sym">AAPL</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,21.8 L1.8,21.2 L3.7,22.5 L5.5,21.7 L7.3,18.3 L9.2,18.9 L11.0,16.8 L12.8,16.2 L14.6,18.2 L16.5,19.1 L18.3,15.2 L20.1,17.2 L22.0,24.0 L23.8,21.3 L25.6,23.3 L27.5,20.8 L29.3,21.4 L31.1,20.8 L32.9,18.5 L34.8,15.7 L36.6,18.5 L38.4,15.3 L40.3,15.0 L42.1,13.8 L43.9,14.5 L45.8,13.4 L47.6,13.8 L49.4,16.4 L51.3,13.0 L53.1,9.8 L54.9,10.2 L56.7,13.0 L58.6,10.6 L60.4,13.1 L62.2,9.3 L64.1,12.5 L65.9,17.3 L67.7,22.1 L69.6,8.8 L71.4,12.8 L73.2,14.2 L75.1,7.9 L76.9,9.6 L78.7,4.2 L80.5,4.8 L82.4,3.7 L84.2,6.3 L86.0,7.0 L87.9,6.6 L89.7,9.0 L91.5,14.1 L93.4,9.1 L95.2,5.4 L97.0,4.2 L98.8,2.0 L100.7,5.4 L102.5,7.5 L104.3,7.7 L106.2,10.8 L108.0,10.5 L108.0,26.0 L0,26.0 Z" fill="#2AA198" opacity="0.13"/><path d="M0.0,21.8 L1.8,21.2 L3.7,22.5 L5.5,21.7 L7.3,18.3 L9.2,18.9 L11.0,16.8 L12.8,16.2 L14.6,18.2 L16.5,19.1 L18.3,15.2 L20.1,17.2 L22.0,24.0 L23.8,21.3 L25.6,23.3 L27.5,20.8 L29.3,21.4 L31.1,20.8 L32.9,18.5 L34.8,15.7 L36.6,18.5 L38.4,15.3 L40.3,15.0 L42.1,13.8 L43.9,14.5 L45.8,13.4 L47.6,13.8 L49.4,16.4 L51.3,13.0 L53.1,9.8 L54.9,10.2 L56.7,13.0 L58.6,10.6 L60.4,13.1 L62.2,9.3 L64.1,12.5 L65.9,17.3 L67.7,22.1 L69.6,8.8 L71.4,12.8 L73.2,14.2 L75.1,7.9 L76.9,9.6 L78.7,4.2 L80.5,4.8 L82.4,3.7 L84.2,6.3 L86.0,7.0 L87.9,6.6 L89.7,9.0 L91.5,14.1 L93.4,9.1 L95.2,5.4 L97.0,4.2 L98.8,2.0 L100.7,5.4 L102.5,7.5 L104.3,7.7 L106.2,10.8 L108.0,10.5" fill="none" stroke="#2AA198" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">347.28</span><span class="rh-chg up">&#9650; +0.12%</span></a><a class="rh-tile" href="terminal.html" title="Open AMZN in the terminal"><span class="rh-sym">AMZN</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,12.2 L1.8,14.5 L3.7,18.2 L5.5,20.0 L7.3,16.2 L9.2,14.4 L11.0,11.0 L12.8,13.5 L14.6,17.6 L16.5,17.5 L18.3,17.3 L20.1,19.8 L22.0,19.4 L23.8,17.7 L25.6,18.3 L27.5,15.9 L29.3,16.0 L31.1,12.5 L32.9,9.9 L34.8,14.1 L36.6,8.1 L38.4,10.2 L40.3,10.9 L42.1,14.1 L43.9,13.6 L45.8,17.0 L47.6,8.1 L49.4,7.9 L51.3,8.1 L53.1,16.8 L54.9,18.5 L56.7,17.7 L58.6,14.8 L60.4,13.7 L62.2,21.5 L64.1,24.0 L65.9,20.2 L67.7,16.5 L69.6,5.5 L71.4,9.7 L73.2,10.3 L75.1,4.8 L76.9,2.0 L78.7,5.4 L80.5,4.5 L82.4,5.0 L84.2,11.5 L86.0,11.4 L87.9,4.3 L89.7,11.7 L91.5,19.3 L93.4,13.2 L95.2,15.4 L97.0,21.1 L98.8,14.1 L100.7,10.7 L102.5,8.0 L104.3,8.1 L106.2,10.7 L108.0,15.0 L108.0,26.0 L0,26.0 Z" fill="#D83A3A" opacity="0.13"/><path d="M0.0,12.2 L1.8,14.5 L3.7,18.2 L5.5,20.0 L7.3,16.2 L9.2,14.4 L11.0,11.0 L12.8,13.5 L14.6,17.6 L16.5,17.5 L18.3,17.3 L20.1,19.8 L22.0,19.4 L23.8,17.7 L25.6,18.3 L27.5,15.9 L29.3,16.0 L31.1,12.5 L32.9,9.9 L34.8,14.1 L36.6,8.1 L38.4,10.2 L40.3,10.9 L42.1,14.1 L43.9,13.6 L45.8,17.0 L47.6,8.1 L49.4,7.9 L51.3,8.1 L53.1,16.8 L54.9,18.5 L56.7,17.7 L58.6,14.8 L60.4,13.7 L62.2,21.5 L64.1,24.0 L65.9,20.2 L67.7,16.5 L69.6,5.5 L71.4,9.7 L73.2,10.3 L75.1,4.8 L76.9,2.0 L78.7,5.4 L80.5,4.5 L82.4,5.0 L84.2,11.5 L86.0,11.4 L87.9,4.3 L89.7,11.7 L91.5,19.3 L93.4,13.2 L95.2,15.4 L97.0,21.1 L98.8,14.1 L100.7,10.7 L102.5,8.0 L104.3,8.1 L106.2,10.7 L108.0,15.0" fill="none" stroke="#D83A3A" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">252.84</span><span class="rh-chg dn">&#9660; -2.30%</span></a><a class="rh-tile" href="terminal.html" title="Open BTC-USD in the terminal"><span class="rh-sym">BTC-USD</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,2.0 L1.8,3.5 L3.7,4.5 L5.5,3.9 L7.3,3.7 L9.2,3.2 L11.0,4.4 L12.8,3.6 L14.6,4.6 L16.5,4.2 L18.3,4.6 L20.1,4.7 L22.0,4.3 L23.8,4.4 L25.6,3.7 L27.5,3.0 L29.3,4.7 L31.1,4.9 L32.9,5.0 L34.8,5.5 L36.6,5.5 L38.4,5.0 L40.3,4.7 L42.1,7.0 L43.9,7.3 L45.8,7.2 L47.6,6.7 L49.4,7.7 L51.3,7.2 L53.1,5.3 L54.9,8.1 L56.7,8.3 L58.6,8.3 L60.4,9.0 L62.2,8.6 L64.1,9.6 L65.9,9.4 L67.7,11.1 L69.6,13.0 L71.4,15.7 L73.2,14.9 L75.1,15.2 L76.9,15.2 L78.7,16.4 L80.5,17.1 L82.4,19.1 L84.2,18.3 L86.0,17.6 L87.9,17.5 L89.7,18.5 L91.5,18.1 L93.4,18.0 L95.2,18.4 L97.0,18.7 L98.8,18.3 L100.7,18.6 L102.5,18.6 L104.3,19.0 L106.2,22.9 L108.0,24.0 L108.0,26.0 L0,26.0 Z" fill="#D83A3A" opacity="0.13"/><path d="M0.0,2.0 L1.8,3.5 L3.7,4.5 L5.5,3.9 L7.3,3.7 L9.2,3.2 L11.0,4.4 L12.8,3.6 L14.6,4.6 L16.5,4.2 L18.3,4.6 L20.1,4.7 L22.0,4.3 L23.8,4.4 L25.6,3.7 L27.5,3.0 L29.3,4.7 L31.1,4.9 L32.9,5.0 L34.8,5.5 L36.6,5.5 L38.4,5.0 L40.3,4.7 L42.1,7.0 L43.9,7.3 L45.8,7.2 L47.6,6.7 L49.4,7.7 L51.3,7.2 L53.1,5.3 L54.9,8.1 L56.7,8.3 L58.6,8.3 L60.4,9.0 L62.2,8.6 L64.1,9.6 L65.9,9.4 L67.7,11.1 L69.6,13.0 L71.4,15.7 L73.2,14.9 L75.1,15.2 L76.9,15.2 L78.7,16.4 L80.5,17.1 L82.4,19.1 L84.2,18.3 L86.0,17.6 L87.9,17.5 L89.7,18.5 L91.5,18.1 L93.4,18.0 L95.2,18.4 L97.0,18.7 L98.8,18.3 L100.7,18.6 L102.5,18.6 L104.3,19.0 L106.2,22.9 L108.0,24.0" fill="none" stroke="#D83A3A" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">51,094</span><span class="rh-chg dn">&#9660; -3.16%</span></a><a class="rh-tile" href="terminal.html" title="Open GOOGL in the terminal"><span class="rh-sym">GOOGL</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,6.0 L1.8,3.4 L3.7,4.5 L5.5,5.0 L7.3,3.9 L9.2,3.3 L11.0,2.0 L12.8,2.9 L14.6,6.2 L16.5,5.1 L18.3,4.7 L20.1,5.0 L22.0,5.4 L23.8,4.7 L25.6,6.1 L27.5,4.8 L29.3,4.1 L31.1,3.8 L32.9,3.1 L34.8,3.6 L36.6,2.8 L38.4,2.6 L40.3,2.3 L42.1,3.8 L43.9,3.4 L45.8,5.5 L47.6,4.6 L49.4,5.6 L51.3,7.0 L53.1,9.5 L54.9,10.5 L56.7,11.4 L58.6,10.4 L60.4,9.4 L62.2,19.5 L64.1,20.4 L65.9,20.6 L67.7,20.4 L69.6,18.2 L71.4,19.8 L73.2,19.2 L75.1,18.4 L76.9,18.6 L78.7,17.1 L80.5,15.8 L82.4,16.5 L84.2,19.5 L86.0,20.3 L87.9,19.8 L89.7,22.2 L91.5,24.0 L93.4,19.9 L95.2,20.6 L97.0,22.1 L98.8,21.6 L100.7,16.7 L102.5,15.5 L104.3,17.5 L106.2,17.5 L108.0,18.8 L108.0,26.0 L0,26.0 Z" fill="#D83A3A" opacity="0.13"/><path d="M0.0,6.0 L1.8,3.4 L3.7,4.5 L5.5,5.0 L7.3,3.9 L9.2,3.3 L11.0,2.0 L12.8,2.9 L14.6,6.2 L16.5,5.1 L18.3,4.7 L20.1,5.0 L22.0,5.4 L23.8,4.7 L25.6,6.1 L27.5,4.8 L29.3,4.1 L31.1,3.8 L32.9,3.1 L34.8,3.6 L36.6,2.8 L38.4,2.6 L40.3,2.3 L42.1,3.8 L43.9,3.4 L45.8,5.5 L47.6,4.6 L49.4,5.6 L51.3,7.0 L53.1,9.5 L54.9,10.5 L56.7,11.4 L58.6,10.4 L60.4,9.4 L62.2,19.5 L64.1,20.4 L65.9,20.6 L67.7,20.4 L69.6,18.2 L71.4,19.8 L73.2,19.2 L75.1,18.4 L76.9,18.6 L78.7,17.1 L80.5,15.8 L82.4,16.5 L84.2,19.5 L86.0,20.3 L87.9,19.8 L89.7,22.2 L91.5,24.0 L93.4,19.9 L95.2,20.6 L97.0,22.1 L98.8,21.6 L100.7,16.7 L102.5,15.5 L104.3,17.5 L106.2,17.5 L108.0,18.8" fill="none" stroke="#D83A3A" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">286.42</span><span class="rh-chg dn">&#9660; -1.81%</span></a><a class="rh-tile" href="terminal.html" title="Open META in the terminal"><span class="rh-sym">META</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,15.2 L1.8,13.4 L3.7,12.9 L5.5,12.6 L7.3,11.7 L9.2,13.4 L11.0,5.7 L12.8,6.2 L14.6,5.4 L16.5,2.0 L18.3,4.6 L20.1,8.3 L22.0,5.9 L23.8,7.3 L25.6,7.2 L27.5,7.0 L29.3,5.6 L31.1,5.9 L32.9,7.7 L34.8,7.8 L36.6,8.0 L38.4,5.5 L40.3,3.5 L42.1,6.1 L43.9,6.1 L45.8,8.9 L47.6,9.3 L49.4,10.5 L51.3,10.1 L53.1,15.1 L54.9,15.7 L56.7,16.9 L58.6,18.0 L60.4,18.8 L62.2,17.5 L64.1,18.5 L65.9,19.3 L67.7,17.9 L69.6,17.0 L71.4,19.5 L73.2,19.0 L75.1,15.8 L76.9,15.8 L78.7,17.1 L80.5,17.6 L82.4,15.8 L84.2,17.3 L86.0,18.1 L87.9,18.4 L89.7,20.4 L91.5,24.0 L93.4,20.3 L95.2,21.1 L97.0,19.0 L98.8,17.1 L100.7,16.6 L102.5,15.2 L104.3,15.3 L106.2,17.2 L108.0,16.9 L108.0,26.0 L0,26.0 Z" fill="#D83A3A" opacity="0.13"/><path d="M0.0,15.2 L1.8,13.4 L3.7,12.9 L5.5,12.6 L7.3,11.7 L9.2,13.4 L11.0,5.7 L12.8,6.2 L14.6,5.4 L16.5,2.0 L18.3,4.6 L20.1,8.3 L22.0,5.9 L23.8,7.3 L25.6,7.2 L27.5,7.0 L29.3,5.6 L31.1,5.9 L32.9,7.7 L34.8,7.8 L36.6,8.0 L38.4,5.5 L40.3,3.5 L42.1,6.1 L43.9,6.1 L45.8,8.9 L47.6,9.3 L49.4,10.5 L51.3,10.1 L53.1,15.1 L54.9,15.7 L56.7,16.9 L58.6,18.0 L60.4,18.8 L62.2,17.5 L64.1,18.5 L65.9,19.3 L67.7,17.9 L69.6,17.0 L71.4,19.5 L73.2,19.0 L75.1,15.8 L76.9,15.8 L78.7,17.1 L80.5,17.6 L82.4,15.8 L84.2,17.3 L86.0,18.1 L87.9,18.4 L89.7,20.4 L91.5,24.0 L93.4,20.3 L95.2,21.1 L97.0,19.0 L98.8,17.1 L100.7,16.6 L102.5,15.2 L104.3,15.3 L106.2,17.2 L108.0,16.9" fill="none" stroke="#D83A3A" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">630.56</span><span class="rh-chg up">&#9650; +0.49%</span></a></div>
+
+  <div class="rh-body">
+    <div class="rh-col">
+      <p class="rh-h">Latest narratives</p>
+      <ul><li><span class="rh-grade rh-g-C">C</span><span class="rh-nt">Rotation Toward Non-AI Defensives and UK</span><span class="rh-nm">EWU EWU FTNT</span></li><li><span class="rh-grade rh-g-D">D</span><span class="rh-nt">Quantum Scare Keeps Crypto on Back Foot</span><span class="rh-nm">BTC COIN CRCL</span></li><li><span class="rh-grade rh-g-C">C</span><span class="rh-nt">Negative Payrolls Collide With Hike Pricing</span><span class="rh-nm">ZT</span></li></ul>
+    </div>
+    <div class="rh-col">
+      <p class="rh-h">What's inside</p>
+      <p class="rh-kv">
+        <b>23</b> symbols &middot; <b>11,574</b> daily bars<br>
+        <b>5</b> narratives over <b>1</b> runs<br>
+        Realised: 3 windows &middot; 0% hit &middot; 0.0% mean excess vs SPY
+      </p>
+    </div>
+  </div>
+
+  <div class="rh-foot">
+    <a class="rh-cta" href="terminal.html">&#9632; LAUNCH TERMINAL</a>
+    <button class="rh-ghost" type="button" data-rh-embed="terminal.html">Run it inline</button>
+    <span class="rh-note">charts &middot; narrative markers &middot; regime &middot; alpha
+      &mdash; data as of 2026-12-04</span>
+  </div>
+</section>
+<script>
+(function () {
+  var b = document.querySelector('.rh-term [data-rh-embed]');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.className = 'rh-frame';
+    f.src = b.getAttribute('data-rh-embed');
+    f.title = 'RedHood Terminal';
+    f.loading = 'lazy';
+    b.closest('.rh-term').appendChild(f);
+    b.remove();
+  });
+})();
+</script>
+
+
+  <details class="embeds-section sec" open>
+    <summary class="sec-summary">
+      <span class="links-header">SIGINT &mdash; Signal Cards &middot; 50 of 773 &middot; 39 narrative-cited + top 55 &middot; 2026-12-04 16:00</span>
+      <span class="sec-chevron">&#9662;</span>
+    </summary>
+    <div class="cmdbar">
+      <input id="cardSearch" class="cmd-input" type="text" placeholder="SEARCH SIGNALS / HANDLES…" autocomplete="off">
+      <button id="citedToggle" class="cmd-btn" type="button">&#9670; CITED ONLY</button>
+      <select id="acctFilter" class="cmd-select" aria-label="Filter by account"><option value="">ALL ACCOUNTS</option></select>
+      <select id="sortSel" class="cmd-select" aria-label="Sort cards">
+        <option value="recent">SORT &middot; RECENT</option>
+        <option value="handle">SORT &middot; HANDLE</option>
+      </select>
+      <span id="cardCount" class="cmd-count"></span>
+      <a class="cmd-btn cmd-link" href="cards.html">HISTORY &rarr;</a>
+    </div>
+    <div class="tweet-grid" id="tweetGrid"><div class="tweet-embed" id="feed-1" data-handle="marketfeed" data-cited="0" data-ts="2026-12-04T15:56:43" data-search="@marketfeed white house&#x27;s hassett interview ends ..."><div class="tw-card"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-ts">2026-12-04 15:56</span></span></div><div class="tw-body">WHITE HOUSE&#x27;S HASSETT INTERVIEW ENDS ...</div><a class="tw-link" href="https://t.me/marketfeed/1090766" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-2" data-handle="financialjuice" data-cited="0" data-ts="2026-12-04T15:56:31" data-search="@financialjuice white house&#x27;s hassett interview ends|fj"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-ts">2026-12-04 15:56</span></span></div><div class="tw-body">White House&#x27;s Hassett interview ends|FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/151465" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-3" data-handle="marketfeed" data-cited="1" data-ts="2026-12-04T15:56:28" data-search="@marketfeed wh sr. adviser hassett: probably at the point where wage growth starts quickening ..."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:56</span></span></div><div class="tw-body">WH SR. ADVISER HASSETT: PROBABLY AT THE POINT WHERE WAGE GROWTH STARTS QUICKENING ...</div><a class="tw-link" href="https://t.me/marketfeed/1090765" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-4" data-handle="financialjuice" data-cited="0" data-ts="2026-12-04T15:56:20" data-search="@financialjuice wh sr. adviser hassett: probably at the point where wage growth starts quickening|fj"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-ts">2026-12-04 15:56</span></span></div><div class="tw-body">WH Sr. Adviser Hassett: Probably at the point where wage growth starts quickening|FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/151464" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-5" data-handle="marketfeed" data-cited="1" data-ts="2026-12-04T15:55:58" data-search="@marketfeed hassett highlights that low interest rates might lower inflation. hassett is &quot;interested&quot; in cochrane&#x27;s inflation research; treasury may lower interest rates to decrease deficit. hassett says huang and nvidia should disclose all information. ..."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:55</span></span></div><div class="tw-body">HASSETT HIGHLIGHTS THAT LOW INTEREST RATES MIGHT LOWER INFLATION. HASSETT IS &quot;INTERESTED&quot; IN COCHRANE&#x27;S INFLATION RESEARCH; TREASURY MAY LOWER INTEREST RATES TO DECREASE DEFICIT. HASSETT SAYS HUANG AND NVIDIA SHOULD DISCLOSE ALL INFORMATION. ...</div><a class="tw-link" href="https://t.me/marketfeed/1090764" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-6" data-handle="marketfeed" data-cited="1" data-ts="2026-12-04T15:55:43" data-search="@marketfeed nvidia &quot;core&quot; partner is part-owned by china, has links to its military - cbs news $nvda ..."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:55</span></span></div><div class="tw-body">NVIDIA &quot;CORE&quot; PARTNER IS PART-OWNED BY CHINA, HAS LINKS TO ITS MILITARY - CBS NEWS $NVDA ...</div><a class="tw-link" href="https://t.me/marketfeed/1090763" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-7" data-handle="marketfeed" data-cited="1" data-ts="2026-12-04T15:55:28" data-search="@marketfeed hassett says the us jobs report for november is clear and not confusing. hassett says full employment is reflected in current job market. hassett says there doesn&#x27;t appear to be pressure for the fed to increase interest rates. ..."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:55</span></span></div><div class="tw-body">HASSETT SAYS THE US JOBS REPORT FOR NOVEMBER IS CLEAR AND NOT CONFUSING. HASSETT SAYS FULL EMPLOYMENT IS REFLECTED IN CURRENT JOB MARKET. HASSETT SAYS THERE DOESN&#x27;T APPEAR TO BE PRESSURE FOR THE FED TO INCREASE INTEREST RATES. ...</div><a class="tw-link" href="https://t.me/marketfeed/1090762" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-8" data-handle="financialjuice" data-cited="1" data-ts="2026-12-04T15:55:25" data-search="@financialjuice nvidia &quot;core&quot; partner is part-owned by china, has links to its military - cbs news $nvda|fj"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:55</span></span></div><div class="tw-body">Nvidia &quot;core&quot; partner is part-owned by China, has links to its military - CBS News $NVDA|FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/151463" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-9" data-handle="marketfeed" data-cited="1" data-ts="2026-12-04T15:55:13" data-search="@marketfeed nvidia &quot;core&quot; partner is part-owned by china, has links to its military - cbs news $nvda ..."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:55</span></span></div><div class="tw-body">NVIDIA &quot;CORE&quot; PARTNER IS PART-OWNED BY CHINA, HAS LINKS TO ITS MILITARY - CBS NEWS $NVDA ...</div><a class="tw-link" href="https://t.me/marketfeed/1090761" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-10" data-handle="financialjuice" data-cited="1" data-ts="2026-12-04T15:55:04" data-search="@financialjuice nvidia &quot;core&quot; partner is part-owned by china, has links to its military - cbs news $nvda|fj"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:55</span></span></div><div class="tw-body">Nvidia &quot;core&quot; partner is part-owned by China, has links to its military - CBS News $NVDA|FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/151462" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-11" data-handle="marketfeed" data-cited="1" data-ts="2026-12-04T15:55:00" data-search="@marketfeed nvidia &quot;core&quot; partner is part-owned by china, has links to its military - $nvda ..."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:55</span></span></div><div class="tw-body">NVIDIA &quot;CORE&quot; PARTNER IS PART-OWNED BY CHINA, HAS LINKS TO ITS MILITARY - $NVDA ...</div><a class="tw-link" href="https://t.me/marketfeed/1090760" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-12" data-handle="financialjuice" data-cited="1" data-ts="2026-12-04T15:54:35" data-search="@financialjuice wh sr. adviser hassett on huang &amp; nvidia: want all information to come out. $nvda|fj"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:54</span></span></div><div class="tw-body">WH Sr. Adviser Hassett on Huang &amp; Nvidia: Want all information to come out. $NVDA|FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/151461" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-13" data-handle="watcherguru" data-cited="1" data-ts="2026-12-04T15:54:12" data-search="@watcherguru just in: nvidia&#x27;s $nvda key strategic partner is partly owned by the chinese government and has links to the chinese military, cbs reports. @watcherguru"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:54</span></span></div><div class="tw-body">JUST IN: Nvidia&#x27;s $NVDA key strategic partner is partly owned by the Chinese government and has links to the Chinese military, CBS reports. @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/16544" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-14" data-handle="unusual whales" data-cited="1" data-ts="2026-12-04T15:49:45" data-search="@unusual whales vertiv stock falls 7.5% as ai stocks sell off on openai revenue report vertiv shares traded at $190.08 as of 10:47 a.m. et friday, on track for the stock&#x27;s biggest one-day drop since nov 20, 2026, as ai-linked stocks slid after a report that openai&#x27;s revenue had stalled."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:49</span></span></div><div class="tw-body">Vertiv stock falls 7.5% as AI stocks sell off on OpenAI revenue report Vertiv shares traded at $190.08 as of 10:47 a.m. ET Friday, on track for the stock&#x27;s biggest one-day drop since Nov 20, 2026, as AI-linked stocks slid after a report that OpenAI&#x27;s revenue had stalled.</div><a class="tw-link" href="https://unusualwhales.com/news/vertiv-stock-falls-ai-selloff-openai-revenue-report-2026-12-04/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-15" data-handle="financialjuice" data-cited="1" data-ts="2026-12-04T15:49:12" data-search="@financialjuice wh sr. adviser hassett: treasury could twist to low rates, reducing deficit.|fj"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:49</span></span></div><div class="tw-body">WH Sr. Adviser Hassett: Treasury could twist to low rates, reducing deficit.|FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/151460" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-16" data-handle="financialjuice" data-cited="1" data-ts="2026-12-04T15:47:56" data-search="@financialjuice wh sr. adviser hassett flags analysis showing low rates could reduce inflation|fj"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:47</span></span></div><div class="tw-body">WH Sr. Adviser Hassett flags analysis showing low rates could reduce inflation|FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/151459" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-17" data-handle="unusual whales" data-cited="1" data-ts="2026-12-04T15:44:48" data-search="@unusual whales broadcom falls 8.4% as report of openai revenue stall hits ai chip stocks the wall street journal reported that openai, a broadcom custom-chip customer, ended november with about $50 billion in annualized revenue. broadcom reports fiscal fourth-quarter results on dec 9."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:44</span></span></div><div class="tw-body">Broadcom falls 8.4% as report of OpenAI revenue stall hits AI chip stocks The Wall Street Journal reported that OpenAI, a Broadcom custom-chip customer, ended November with about $50 billion in annualized revenue. Broadcom reports fiscal fourth-quarter results on Dec 9.</div><a class="tw-link" href="https://unusualwhales.com/news/broadcom-stock-falls-openai-revenue-report-2026-12-04/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-18" data-handle="unusual whales" data-cited="1" data-ts="2026-12-04T15:43:16" data-search="@unusual whales seagate stock falls 8.3% in morning trading seagate shares traded at $533.41 as of 10:41 a.m. et, down $48.28 from the previous close. the stock is still up 93.7% this year."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:43</span></span></div><div class="tw-body">Seagate stock falls 8.3% in morning trading Seagate shares traded at $533.41 as of 10:41 a.m. ET, down $48.28 from the previous close. The stock is still up 93.7% this year.</div><a class="tw-link" href="https://unusualwhales.com/news/seagate-stock-falls-morning-trading-2026-12-04/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-19" data-handle="unusual whales" data-cited="1" data-ts="2026-12-04T15:41:13" data-search="@unusual whales amd shares fall 9.1% in morning trading, on pace for steepest drop since nov 20, 2026 shares of the chipmaker traded at $445.80 as of 10:39 a.m. et on friday, down $44.63 from thursday&#x27;s close. the slide adds to a rough stretch since the stock&#x27;s 52-week high."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:41</span></span></div><div class="tw-body">AMD shares fall 9.1% in morning trading, on pace for steepest drop since Nov 20, 2026 Shares of the chipmaker traded at $445.80 as of 10:39 a.m. ET on Friday, down $44.63 from Thursday&#x27;s close. The slide adds to a rough stretch since the stock&#x27;s 52-week high.</div><a class="tw-link" href="https://unusualwhales.com/news/advanced-micro-devices-amd-stock-falls-2026-12-04/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-20" data-handle="financefeeds" data-cited="1" data-ts="2026-12-04T15:35:45" data-search="@financefeeds openai revenue stalls at $50 billion as ai stocks and bitcoin slide openai reportedly ended november with annualized revenue of approximately $50 billion, nearly 20% below its internal fourth-quarter target, triggering a global selloff in technology stocks… https://financefeeds.com/openai-revenue-stalls-at-50-billion-as-ai-stocks-and-bitcoin-slide/"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:35</span></span></div><div class="tw-body">OpenAI Revenue Stalls at $50 Billion as AI Stocks and Bitcoin Slide OpenAI reportedly ended November with annualized revenue of approximately $50 billion, nearly 20% below its internal fourth-quarter target, triggering a global selloff in technology stocks… https://financefeeds.c…</div><a class="tw-link" href="https://t.me/financefeeds/37291" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-21" data-handle="watcherguru" data-cited="1" data-ts="2026-12-04T15:31:26" data-search="@watcherguru just in: ethereum accelerates development of quantum-resistant security amid growing concerns over ai-assisted cryptography attacks. ❗source: wg news terminal @watcherguru"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:31</span></span></div><div class="tw-body">JUST IN: Ethereum accelerates development of quantum-resistant security amid growing concerns over AI-assisted cryptography attacks. ❗Source: WG News Terminal @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/16543" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-22" data-handle="financefeeds" data-cited="1" data-ts="2026-12-04T15:25:53" data-search="@financefeeds ark invest sells $21.7 million in cloudflare, buys $13 million each in coinbase and circle ark invest sold 57,983 cloudflare shares on thursday, december 3, worth about $21.7 million at the stock’s $373.65 close, according to the block’s calculations from… https://financefeeds.com/ark-invest-sells-cloudflare-buys-coinbase-circle/"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:25</span></span></div><div class="tw-body">Ark Invest Sells $21.7 Million in Cloudflare, Buys $13 Million Each in Coinbase and Circle Ark Invest sold 57,983 Cloudflare shares on Thursday, December 3, worth about $21.7 million at the stock’s $373.65 close, according to The Block’s calculations from… https://financefeeds.co…</div><a class="tw-link" href="https://t.me/financefeeds/37290" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-23" data-handle="watcherguru" data-cited="1" data-ts="2026-12-04T15:20:34" data-search="@watcherguru just in: 🇺🇸 $1 trillion erased from the us stock market in the first 45 minutes of trading today. ❗source: wg news terminal @watcherguru"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:20</span></span></div><div class="tw-body">JUST IN: 🇺🇸 $1 trillion erased from the US stock market in the first 45 minutes of trading today. ❗Source: WG News Terminal @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/16541" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-24" data-handle="tradehaven" data-cited="1" data-ts="2026-12-04T15:16:34" data-search="@tradehaven oracle&#x27;s 5-year credit default swaps widen to new peak, up 21.27 bps at 384.87 - markit data"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 15:16</span></span></div><div class="tw-body">Oracle&#x27;s 5-year credit default swaps widen to new peak, up 21.27 bps at 384.87 - Markit Data</div><a class="tw-link" href="https://t.me/tradehaven/82102" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-25" data-handle="unusual whales" data-cited="1" data-ts="2026-12-04T14:57:42" data-search="@unusual whales scotiabank upgrades fortinet, lifts target to $240; shares up 5.7% so far scotiabank moved fortinet to a buy-equivalent rating before the open, and btig kept a buy-equivalent rating with a $199 target. the stock is extending a rally from the previous session."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 14:57</span></span></div><div class="tw-body">Scotiabank upgrades Fortinet, lifts target to $240; shares up 5.7% so far Scotiabank moved Fortinet to a buy-equivalent rating before the open, and BTIG kept a buy-equivalent rating with a $199 target. The stock is extending a rally from the previous session.</div><a class="tw-link" href="https://unusualwhales.com/news/fortinet-upgraded-scotiabank-btig-target-2026-12-04/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-26" data-handle="unusual whales" data-cited="1" data-ts="2026-12-04T14:55:23" data-search="@unusual whales rothschild &amp; co downgrades ge vernova, sets $590 target; shares down 5.6% rothschild &amp; co cut ge vernova to neutral from buy on dec 4, warning of a gas turbine glut that could run into the next decade. the stock is on track for its steepest one-day drop since nov 20, 2026."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 14:55</span></span></div><div class="tw-body">Rothschild &amp; Co downgrades GE Vernova, sets $590 target; shares down 5.6% Rothschild &amp; Co cut GE Vernova to neutral from buy on Dec 4, warning of a gas turbine glut that could run into the next decade. The stock is on track for its steepest one-day drop since Nov 20, 2026.</div><a class="tw-link" href="https://unusualwhales.com/news/ge-vernova-downgraded-rothschild-gas-turbine-oversupply-2026-12-04/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-27" data-handle="watcherguru" data-cited="1" data-ts="2026-12-04T14:55:19" data-search="@watcherguru just in: michael saylor says bitcoin&#x27;s quantum-resistant upgrade will protect holders and keep lost coins permanently out of circulation. ❗source: wg news terminal @watcherguru"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 14:55</span></span></div><div class="tw-body">JUST IN: Michael Saylor says Bitcoin&#x27;s quantum-resistant upgrade will protect holders and keep lost coins permanently out of circulation. ❗Source: WG News Terminal @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/16540" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-28" data-handle="unusual whales" data-cited="1" data-ts="2026-12-04T14:51:55" data-search="@unusual whales coreweave shares drop 11.2% in early trading, biggest fall since nov 24, 2026 coreweave traded at $48.49 as of 9:48 a.m. et friday. the drop extended a premarket slide that came as nvidia fell and a report said openai was missing internal revenue targets."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 14:51</span></span></div><div class="tw-body">CoreWeave shares drop 11.2% in early trading, biggest fall since Nov 24, 2026 CoreWeave traded at $48.49 as of 9:48 a.m. ET Friday. The drop extended a premarket slide that came as Nvidia fell and a report said OpenAI was missing internal revenue targets.</div><a class="tw-link" href="https://unusualwhales.com/news/coreweave-stock-falls-early-trading-nvidia-openai-2026-12-04/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-29" data-handle="financefeeds" data-cited="0" data-ts="2026-12-04T14:48:22" data-search="@financefeeds social security benefits in december 2026: payments on 9, 16 and 23 december, and two ssi deposits social security benefits for december 2026 are paid on wednesdays, with the date set by the beneficiary’s birthday, under the social security administration’s payment schedule.… https://financefeeds.com/social-security-benefits-december-2026-dates/"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-ts">2026-12-04 14:48</span></span></div><div class="tw-body">Social Security Benefits in December 2026: Payments on 9, 16 and 23 December, and Two SSI Deposits Social Security benefits for December 2026 are paid on Wednesdays, with the date set by the beneficiary’s birthday, under the Social Security Administration’s payment schedule.… htt…</div><a class="tw-link" href="https://t.me/financefeeds/37289" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-30" data-handle="financefeeds" data-cited="1" data-ts="2026-12-04T14:42:25" data-search="@financefeeds jensen huang after the senate: warren says she will push for a doj referral over his testimony jensen huang left thursday’s senate banking committee hearing facing a possible push for a justice department referral, after ranking member elizabeth warren said he “demonstrably… https://financefeeds.com/jensen-huang-warren-doj-referral-senate/"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 14:42</span></span></div><div class="tw-body">Jensen Huang After the Senate: Warren Says She Will Push for a DOJ Referral Over His Testimony Jensen Huang left Thursday’s Senate Banking Committee hearing facing a possible push for a Justice Department referral, after ranking member Elizabeth Warren said he “demonstrably… http…</div><a class="tw-link" href="https://t.me/financefeeds/37288" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-31" data-handle="watcherguru" data-cited="0" data-ts="2026-12-04T14:35:38" data-search="@watcherguru just in: $900 billion asset manager bernstein predicts spacex $spcx stock will nearly double as it begins sending data centers into space. ❗source: wg news terminal @watcherguru"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-ts">2026-12-04 14:35</span></span></div><div class="tw-body">JUST IN: $900 billion asset manager Bernstein predicts SpaceX $SPCX stock will nearly double as it begins sending data centers into space. ❗Source: WG News Terminal @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/16539" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-32" data-handle="financefeeds" data-cited="0" data-ts="2026-12-04T14:18:43" data-search="@financefeeds what is a liquidity bootstrapping pool? how it controls token prices a liquidity bootstrapping pool is a type of automated market maker (amm) that allows cryptocurrency projects to distribute newly issued tokens through a decentralised exchange.… https://financefeeds.com/liquidity-bootstrapping-pool-token-launch-prices/"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-ts">2026-12-04 14:18</span></span></div><div class="tw-body">What Is a Liquidity Bootstrapping Pool? How It Controls Token Prices A Liquidity Bootstrapping Pool is a type of automated market maker (AMM) that allows cryptocurrency projects to distribute newly issued tokens through a decentralised exchange.… https://financefeeds.com/liquidit…</div><a class="tw-link" href="https://t.me/financefeeds/37287" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-33" data-handle="watcherguru" data-cited="1" data-ts="2026-12-04T14:16:27" data-search="@watcherguru just in: nvidia ($nvda) is reportedly expected to delay its 10-q filing due today. ❗source: wg news terminal @watcherguru"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 14:16</span></span></div><div class="tw-body">JUST IN: Nvidia ($NVDA) is reportedly expected to delay its 10-Q filing due today. ❗Source: WG News Terminal @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/16538" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-34" data-handle="financefeeds" data-cited="0" data-ts="2026-12-04T14:08:59" data-search="@financefeeds cboe fx daily trading volume jumps 26.8% to $67.3 billion in november cboe global markets reported average daily foreign exchange trading volume of $67.3 billion in november 2026, an increase of 26.8% year over year and 11.5%… https://financefeeds.com/cboe-fx-daily-trading-volume-jumps-26-8-to-67-3-billion-in-november/"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-ts">2026-12-04 14:08</span></span></div><div class="tw-body">Cboe FX Daily Trading Volume Jumps 26.8% to $67.3 Billion in November Cboe Global Markets reported average daily foreign exchange trading volume of $67.3 billion in November 2026, an increase of 26.8% year over year and 11.5%… https://financefeeds.com/cboe-fx-daily-trading-volume…</div><a class="tw-link" href="https://t.me/financefeeds/37286" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-35" data-handle="ahboyashreads" data-cited="1" data-ts="2026-12-04T13:59:43" data-search="@ahboyashreads nvidia expected to delay its 10-q filing: semafor source"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 13:59</span></span></div><div class="tw-body">Nvidia expected to delay its 10-Q filing: Semafor Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26014" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-36" data-handle="watcherguru" data-cited="1" data-ts="2026-12-04T13:50:29" data-search="@watcherguru just in: 🇺🇸 president trump says jensen huang should continue running nvidia $nvda. &quot;personally, i don&#x27;t want to lose him.&quot; ❗source: wg news terminal @watcherguru"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 13:50</span></span></div><div class="tw-body">JUST IN: 🇺🇸 President Trump says Jensen Huang should continue running Nvidia $NVDA. &quot;Personally, I don&#x27;t want to lose him.&quot; ❗Source: WG News Terminal @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/16537" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-37" data-handle="financefeeds" data-cited="1" data-ts="2026-12-04T13:39:39" data-search="@financefeeds openai revenue stalls at $50 billion, nearly 20% short of target: why ai stocks are falling openai’s revenue has stopped growing, according to a report in the wall street journal late on thursday, and the companies that have built their order… https://financefeeds.com/openai-revenue-stalls-50-billion-ai-stocks-falling/"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 13:39</span></span></div><div class="tw-body">OpenAI Revenue Stalls at $50 Billion, Nearly 20% Short of Target: Why AI Stocks Are Falling OpenAI’s revenue has stopped growing, according to a report in The Wall Street Journal late on Thursday, and the companies that have built their order… https://financefeeds.com/openai-reve…</div><a class="tw-link" href="https://t.me/financefeeds/37285" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-38" data-handle="tradehaven" data-cited="1" data-ts="2026-12-04T13:31:01" data-search="@tradehaven trump lied"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 13:31</span></span></div><div class="tw-body">Trump lied</div><a class="tw-link" href="https://t.me/tradehaven/82101" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-39" data-handle="tradehaven" data-cited="1" data-ts="2026-12-04T13:30:48" data-search="@tradehaven u.s. november nonfarm payrolls -6,000 (consensus +90,000) vs october +144,000 (prev +165,000), september +3,000 (prev +60,000)"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 13:30</span></span></div><div class="tw-body">U.S. NOVEMBER NONFARM PAYROLLS -6,000 (CONSENSUS +90,000) VS OCTOBER +144,000 (PREV +165,000), SEPTEMBER +3,000 (PREV +60,000)</div><a class="tw-link" href="https://t.me/tradehaven/82100" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-40" data-handle="ahboyashreads" data-cited="1" data-ts="2026-12-04T13:30:08" data-search="@ahboyashreads us nov nonfarm payrolls -6k (est. +90k) us nov unemployment rate 4.0% (est. 4.1%) us nov avg hourly earnings rises 0.2% m/m (est. +0.3%) us nov avg hourly earnings rises 3.0% y/y (est. +3.0%) source"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 13:30</span></span></div><div class="tw-body">US Nov nonfarm payrolls -6K (est. +90K) US Nov unemployment rate 4.0% (est. 4.1%) US Nov avg hourly earnings rises 0.2% m/m (est. +0.3%) US Nov avg hourly earnings rises 3.0% y/y (est. +3.0%) Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26013" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-41" data-handle="tradehaven" data-cited="0" data-ts="2026-12-04T12:39:19" data-search="@tradehaven massive eruption at shiveluch volcano in russia’s kamchatka peninsula."><div class="tw-card"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-ts">2026-12-04 12:39</span></span></div><div class="tw-body">Massive eruption at Shiveluch volcano in Russia’s Kamchatka Peninsula.</div><a class="tw-link" href="https://t.me/tradehaven/82099" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-42" data-handle="tradehaven" data-cited="1" data-ts="2026-12-04T11:54:08" data-search="@tradehaven bofa&#x27;s hartnett warns stocks underprice recession risks"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 11:54</span></span></div><div class="tw-body">BOFA&#x27;S HARTNETT WARNS STOCKS UNDERPRICE RECESSION RISKS</div><a class="tw-link" href="https://t.me/tradehaven/82097" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-43" data-handle="tradehaven" data-cited="1" data-ts="2026-12-04T11:41:36" data-search="@tradehaven no real panic over bitcoin prices while stakeholders bail 🤷🏼‍♂️🤷🏼‍♂️🤷🏼‍♂️"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 11:41</span></span></div><div class="tw-body">No real panic over Bitcoin prices while stakeholders bail 🤷🏼‍♂️🤷🏼‍♂️🤷🏼‍♂️</div><a class="tw-link" href="https://t.me/tradehaven/82096" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-44" data-handle="tradehaven" data-cited="1" data-ts="2026-12-04T11:09:35" data-search="@tradehaven britain&#x27;s ftse 100 .ftse hits intraday record high, last up 0.6%"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 11:09</span></span></div><div class="tw-body">BRITAIN&#x27;S FTSE 100 .FTSE HITS INTRADAY RECORD HIGH, LAST UP 0.6%</div><a class="tw-link" href="https://t.me/tradehaven/82093" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-45" data-handle="ahboyashreads" data-cited="1" data-ts="2026-12-04T10:54:30" data-search="@ahboyashreads mark cuban calls crypto the most disappointing tech that had a shot at mainstream, saying smart contracts never delivered new apps source"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 10:54</span></span></div><div class="tw-body">Mark Cuban calls crypto the most disappointing tech that had a shot at mainstream, saying smart contracts never delivered new apps Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26012" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-46" data-handle="ahboyashreads" data-cited="1" data-ts="2026-12-04T10:32:04" data-search="@ahboyashreads elon musk clarifies there is no immediate risk to cryptocurrency regarding recent google p-256 elliptic curve action: x source"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 10:32</span></span></div><div class="tw-body">Elon Musk clarifies there is no immediate risk to Cryptocurrency regarding recent Google P-256 Elliptic curve action: X Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26011" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-47" data-handle="ahboyashreads" data-cited="1" data-ts="2026-12-04T10:19:23" data-search="@ahboyashreads 3 dormant bitcoin addresses holding 50 $btc each ($7.57m in total) woke up after nearly 17 years source"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2026-12-04 10:19</span></span></div><div class="tw-body">3 dormant Bitcoin addresses holding 50 $BTC each ($7.57M in total) woke up after nearly 17 years Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26010" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-48" data-handle="ahboyashreads" data-cited="0" data-ts="2026-12-04T10:19:22" data-search="@ahboyashreads pokemon slabs are already quantum-proof, so start collecting: early waitlisters get free packs and first shot at limited drops source"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-ts">2026-12-04 10:19</span></span></div><div class="tw-body">Pokemon slabs are already quantum-proof, so start collecting: early waitlisters get free packs and first shot at limited drops Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26008" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-49" data-handle="ahboyashreads" data-cited="0" data-ts="2026-12-04T10:19:22" data-search="@ahboyashreads cognition raises over $3b at a $78b valuation as revenue run-rate tops $1.4b source"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-ts">2026-12-04 10:19</span></span></div><div class="tw-body">Cognition raises over $3b at a $78b valuation as revenue run-rate tops $1.4b Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26009" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-50" data-handle="noahpinion" data-cited="0" data-ts="2026-12-04T08:01:56" data-search="@noahpinion ai biosecurity: what can we do? more thoughts about the scariest thing on earth."><div class="tw-card"><div class="tw-head"><span class="tw-handle">Noahpinion</span><span class="tw-meta"><span class="tw-ts">2026-12-04 08:01</span></span></div><div class="tw-body">AI biosecurity: What can we do? More thoughts about the scariest thing on Earth.</div><a class="tw-link" href="https://www.noahpinion.blog/p/ai-biosecurity-what-can-we-do" target="_blank">Read post &rarr;</a></div></div></div>
+  </details>
+
+  <div class="synopsis-section"><div class="synopsis-label">Market Intelligence Synopsis</div><div class="synopsis-byline">Compiled from 773 signal sources &middot; 2026-12-04 16:00 &middot; AI-assisted analysis</div><div class="synopsis-body"><p class="synopsis-para">The WSJ report that OpenAI ended November near $50B annualized revenue, roughly 20% below its internal target, hit every layer of the order book built on its spend: Broadcom -8%, AMD -9%, CoreWeave -11%, Vertiv -7.5%, Seagate -8%, and about $1T of US market cap erased in the first 45 minutes. Oracle&#x27;s 5-year CDS printing a new peak near 385 bps says the stress is now visible in credit, not just equity. In a CHOPPY regime with a 0.35x signal multiplier this is a phase transition in the AI-capex narrative where demand for protection is rising faster than willingness to buy the dip, so the asymmetric expression is defined-risk downside rather than outright shorts.</p><p class="synopsis-para">Collar existing NVDA: buy Jan put ~10% below spot funded by selling a Jan call ~10% above; no naked short given explicit White House backing of Huang. Small long AMD/NVDA ratio is not advised while both are selling off together Market participants are closely monitoring nvidia 10-q filing or formal delay notice (nt 10-q) in the next days, any doj, commerce or bis statement on chip diversion to china.</p><p class="synopsis-para">However, analysts have flagged material downside risks. A single WSJ report about one private company&#x27;s internal target is thin evidence against a hyperscaler capex cycle whose budgets are set for 2027 and funded by Microsoft, Google, Meta and Amazon rather than OpenAI&#x27;s P&amp;L. Shorting semis after a one-day 8-11% flush is selling into capitulation, and Broadcom&#x27;s Dec 9 print could re-accelerate the group and crush the put spread.</p></div></div>
+
+  <div class="grid-section"><div class="grid-col"><div class="col-tag">Intelligence · Risk 8/10</div><div class="col-title">OpenAI Revenue Stall Cracks AI Capex Chain</div><div class="col-body">Buy SMH Jan-16 put spread (strikes ~5% and ~15% below spot) sized at 0.35x of normal risk; trim AVGO and CRWV longs ahead of Broadcom&#x27;s Dec 9 print; no new AI-infrastructure longs this week</div><div class="sparkline"><div class="bar lo" style="height:20%"></div><div class="bar lo" style="height:45%"></div><div class="bar lo" style="height:30%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:90%"></div><div class="bar hi" style="height:100%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">A single WSJ report about one private company&#x27;s internal target is thin evidence against a hyperscaler capex cycle whose budgets are set for 2027 and funded by Microsoft, Google, Meta and Amazon rathe…</div><div class="conviction-tag">Half Size — the credit confirmation from Oracle CDS keeps the thesis alive, but entering after a one-day $1T flush means much of the first leg is already priced.</div></div>
+<div class="grid-col"><div class="col-tag">Market Signal · Risk 9/10</div><div class="col-title">Nvidia Governance Storm: China Partner, 10-Q Delay</div><div class="col-body">Collar existing NVDA: buy Jan put ~10% below spot funded by selling a Jan call ~10% above; no naked short given explicit White House backing of Huang. Small long AMD/NVDA ratio is not advised while both are selling off together</div><div class="sparkline"><div class="bar lo" style="height:20%"></div><div class="bar lo" style="height:45%"></div><div class="bar lo" style="height:30%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:90%"></div><div class="bar hi" style="height:100%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">Nvidia has absorbed export-control, antitrust and China headlines for two years and each time the earnings power dominated the governance noise; a collar caps upside in the single name most likely to …</div><div class="conviction-tag">Quarter Size — hedging an existing position is cheap insurance in a 9/10 entropy setup, but the collar should be sized small so a relief rally is not fully forfeited.</div></div>
+<div class="grid-col"><div class="col-tag">Macro View · Risk 9/10</div><div class="col-title">Negative Payrolls Collide With Hike Pricing</div><div class="col-body">Receive the front end: long 2-year Treasury futures (ZT) or SOFR Mar-27 calls, sized at 0.35x; pair with a 2s10s bull-steepener rather than outright duration, stop if 2-year yield rises 15 bps from entry</div><div class="sparkline"><div class="bar lo" style="height:20%"></div><div class="bar lo" style="height:45%"></div><div class="bar lo" style="height:30%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:90%"></div><div class="bar hi" style="height:100%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">A -6K headline with 4.0% unemployment and 3.0% wage growth is a stall, not a collapse, and revisions have swung by 50-100K in recent months; if the Fed reads it as supply-side softness it will not piv…</div><div class="conviction-tag">Half Size — the asymmetry in the front end after a negative print is real, but the data are too mixed and the heat budget too fresh to deploy more than half in a CHOPPY regime.</div></div>
+<div class="grid-col"><div class="col-tag">Geopolitical · Risk 7/10</div><div class="col-title">Quantum Scare Keeps Crypto on Back Foot</div><div class="col-body">Stay flat spot BTC; express the view through a Jan IBIT put spread sized at 0.35x, or sell MSTR upside call spreads; avoid chasing Ark&#x27;s COIN and CRCL buys until BTC reclaims $55K</div><div class="sparkline"><div class="bar mid-hi" style="height:60%"></div><div class="bar lo" style="height:45%"></div><div class="bar mid-hi" style="height:70%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:65%"></div><div class="bar hi" style="height:75%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">Quantum attacks on Bitcoin are years away and the scare has already been publicly debunked by Musk and addressed by Saylor and Ethereum developers, so this looks like a sentiment low rather than a str…</div><div class="conviction-tag">Quarter Size — the defensive stance is right in this regime, but paying for puts after the fall has poor expected value, so keep it to a token hedge.</div></div>
+<div class="grid-col"><div class="col-tag">Canada / FX · Risk 6/10</div><div class="col-title">Rotation Toward Non-AI Defensives and UK</div><div class="col-body">Long EWU (FTSE 100 proxy) versus short QQQ, dollar-neutral, sized at 0.35x; add a small long in FTNT on the Scotiabank upgrade; avoid GE Vernova after the Rothschild downgrade on a gas-turbine glut</div><div class="sparkline"><div class="bar mid-hi" style="height:60%"></div><div class="bar lo" style="height:45%"></div><div class="bar mid-hi" style="height:70%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:65%"></div><div class="bar hi" style="height:75%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">The FTSE 100 record and Fortinet upgrade are a one-day coincidence rather than a confirmed regime shift, and EWU versus QQQ is a short on the index that has beaten every rotation call for three years.…</div><div class="conviction-tag">Quarter Size — the cross-regional confirmation is encouraging, but a short-QQQ leg in a CHOPPY regime is the trade most likely to be stopped on a relief rally.</div></div></div>
+
+  <div class="thought-block">
+    <div class="thought-rule"></div>
+    <div>
+      <div class="thought-label">Top Trade Hypothesis</div>
+      <div class="thought-q">Buy SMH Jan-16 put spread (strikes ~5% and ~15% below spot) sized at 0.35x of normal risk; trim AVGO and CRWV longs ahead of Broadcom&#x27;s Dec 9 print; no new AI-infrastructure longs this week</div>
+      <div class="thought-body">Broadcom FQ4 earnings and AI revenue guide on Dec 9, Any OpenAI response or updated funding/revenue disclosure, Oracle CDS and AI-infra high-yield spreads over the next week, Micron and Adobe earnings mid-December as read-through on AI demand</div>
+      <div class="thought-bear-label">Bear Case</div>
+      <div class="thought-bear">A single WSJ report about one private company&#x27;s internal target is thin evidence against a hyperscaler capex cycle whose budgets are set for 2027 and funded by Microsoft, Google, Meta and Amazon rather than OpenAI&#x27;s P&amp;L. Shorting semis after a one-day 8-11% flush is selling into capitulation, and Broadcom&#x27;s Dec 9 print could re-accelerate the group and crush the put spread.</div>
+      <div class="thought-conviction">Half Size — the credit confirmation from Oracle CDS keeps the thesis alive, but entering after a one-day $1T flush means much of the first leg is already priced.</div>
+    </div>
+  </div>
+
+  
+
+  <div class="regime-panel"><div class="regime-panel-label">Thermodynamic Regime &mdash; SPY (T 20-bar &middot; shape 60-bar &middot; detector v2)</div><div class="regime-badge-row"><span class="regime-badge" style="color:#f5a623;border-color:#f5a62340;background:#f5a62312">CHOPPY</span><span class="regime-desc">High T &middot; Low S &mdash; reduce size</span></div><div class="regime-metrics"><div class="rm"><div class="rm-lbl">Temperature</div><div class="rm-val" style="color:#f5a623">27.4%</div><div class="rm-sub">base 15%</div></div><div class="rm"><div class="rm-lbl">Entropy</div><div class="rm-val">2.026</div><div class="rm-sub">base 2.50</div></div><div class="rm"><div class="rm-lbl">KL Divergence</div><div class="rm-val" style="color:#c8d4f0">0.0518</div><div class="rm-sub">within bounds</div></div><div class="rm"><div class="rm-lbl">Signal Mult</div><div class="rm-val">0.35&times;</div><div class="rm-sub">applied to signals</div></div><div class="rm"><div class="rm-lbl">Heat Budget</div><div class="rm-val">100%</div><div class="rm-sub">remaining</div></div></div></div>
+
+  
+
+  <div class="footer">
+    <div class="footer-left"><span>@redhoodcapital</span> &nbsp;&middot;&nbsp; Not financial advice</div>
+    <div class="footer-right">
+      <span class="footer-tag active">AI</span>
+      <span class="footer-tag">MACRO</span>
+      <span class="footer-tag">CRYPTO</span>
+      <span class="footer-tag">SIGNALS</span>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var grid = document.getElementById('tweetGrid');
+  if (grid) {
+    var cards   = Array.prototype.slice.call(grid.querySelectorAll('.tweet-embed'));
+    var search  = document.getElementById('cardSearch');
+    var cited   = document.getElementById('citedToggle');
+    var acct    = document.getElementById('acctFilter');
+    var sortSel = document.getElementById('sortSel');
+    var count   = document.getElementById('cardCount');
+    var citedOnly = false;
+
+    // Populate the account dropdown from the cards present.
+    var seen = {};
+    cards.forEach(function(c){ var h = c.getAttribute('data-handle'); if (h) seen[h] = 1; });
+    Object.keys(seen).sort().forEach(function(h){
+      var o = document.createElement('option'); o.value = h; o.textContent = '@' + h; acct.appendChild(o);
+    });
+
+    function apply(){
+      var q = (search.value || '').toLowerCase().trim();
+      var a = acct.value;
+      var shown = 0;
+      cards.forEach(function(c){
+        var ok = true;
+        if (q && c.getAttribute('data-search').indexOf(q) < 0) ok = false;
+        if (a && c.getAttribute('data-handle') !== a) ok = false;
+        if (citedOnly && c.getAttribute('data-cited') !== '1') ok = false;
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      count.textContent = shown + ' / ' + cards.length + ' shown';
+    }
+    function sortCards(){
+      var mode = sortSel.value;
+      cards.slice().sort(function(x, y){
+        if (mode === 'handle') return x.getAttribute('data-handle').localeCompare(y.getAttribute('data-handle'));
+        return y.getAttribute('data-ts').localeCompare(x.getAttribute('data-ts'));
+      }).forEach(function(c){ grid.appendChild(c); });
+    }
+
+    search.addEventListener('input', apply);
+    acct.addEventListener('change', apply);
+    cited.addEventListener('click', function(){
+      citedOnly = !citedOnly; cited.classList.toggle('on', citedOnly); apply();
+    });
+    sortSel.addEventListener('change', function(){ sortCards(); apply(); });
+    apply();
+  }
+
+  // Live data-age readout: "T+Xh Ym" since the run timestamp.
+  var age = document.getElementById('dataAge');
+  if (age) {
+    var t0 = new Date(age.getAttribute('data-runts')).getTime();
+    var tick = function(){
+      if (!t0 || isNaN(t0)) { age.textContent = 'live'; return; }
+      var s = Math.max(0, Math.floor((Date.now() - t0) / 1000));
+      var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+      age.textContent = 'T+' + (h ? h + 'h ' : '') + m + 'm';
+    };
+    tick(); setInterval(tick, 30000);
+  }
+})();
+</script>
+</body>
+</html>

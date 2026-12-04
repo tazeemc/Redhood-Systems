@@ -292,7 +292,7 @@
 
       if (!rets.length) {
         wrap.append(el('p', { class: 'note', text: `No realised narrative returns for ${sym}. The blotter's "Realised vs SPY" block covers names that carried a thesis; pick one on the right, or load a symbol such as NVDA or GLD.` }));
-        const all = this.leaderTable(state);
+        const all = Lower.leaderTable(state);
         if (all) wrap.append(all);
         return wrap;
       }
