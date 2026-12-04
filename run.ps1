@@ -404,10 +404,20 @@ if (-not $SkipTerminal) {
         python "$ScriptDir\backfill_ohlcv.py" --period 2y --quiet
     }
     Write-Host "`nBuilding the RedHood Terminal..." -ForegroundColor Cyan
-    python "$ScriptDir\redhood_terminal.py" --html
+    # redhood_aggregator.py already pushed a terminal snapshot earlier in this
+    # run (so the published page reflects the run even when run.ps1 isn't the
+    # entry point), but -Candles tops up OHLCV *after* that push, so without
+    # republishing here the live terminal keeps showing pre-top-up prices.
+    $rebuiltAfterCandles = $Candles -and $env:GITHUB_TOKEN
+    $terminalArgs = @('--html')
+    if ($rebuiltAfterCandles) { $terminalArgs += '--publish' }
+    python "$ScriptDir\redhood_terminal.py" @terminalArgs
     if ($LASTEXITCODE -eq 0) {
         $terminalPath = Join-Path $ScriptDir "docs\terminal.html"
         Write-Host "  Terminal: $terminalPath" -ForegroundColor Green
+        if ($rebuiltAfterCandles) {
+            Write-Host "  Republished to GitHub Pages with the topped-up prices" -ForegroundColor Green
+        }
         Write-Host "  Live mode: python redhood_terminal.py --serve" -ForegroundColor DarkGray
     } else {
         Write-Warning "Terminal build failed (exit $LASTEXITCODE); docs\terminal.html left as-is."
