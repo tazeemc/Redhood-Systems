@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RedHood Terminal</title>
 <meta name="description" content="RedHood Systems market terminal — price, narratives, regime and realised alpha in one keyboard-driven surface.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>/* ===========================================================================
    RedHood Terminal — stylesheet
    Design system: RedHood brand (near-black surfaces, cream ink, red + gold)
@@ -101,7 +102,8 @@ code { font: inherit; color: var(--gold); }
   border-bottom: 1px solid var(--wire-2);
 }
 
-.brand { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 6px; white-space: nowrap; color: inherit; text-decoration: none; }
+.brand:hover .bsub { color: var(--gold); }
 .hood {
   width: 11px; height: 11px;
   background: var(--brand);
@@ -492,9 +494,9 @@ kbd {
 
 <!-- ───────────────────────── header / command line ───────────────────────── -->
 <header id="hdr">
-  <div class="brand" title="RedHood Systems">
+  <a class="brand" href="latest.html" title="Open RedHood Reads">
     <span class="hood"></span><span class="bname">RED<em>HOOD</em></span><span class="bsub">TERMINAL</span>
-  </div>
+  </a>
 
   <div class="cmdwrap">
     <label class="cmdlabel" for="cmd">CMD</label>
