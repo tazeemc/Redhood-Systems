@@ -978,6 +978,8 @@ def main() -> int:
                    help="write the embeddable preview block ('-' for stdout)")
     p.add_argument('--stats', action='store_true', help="print bundle stats")
     p.add_argument('--open', action='store_true', help="open the page when written")
+    p.add_argument('--publish', action='store_true',
+                   help="also push the built terminal to GitHub Pages (needs GITHUB_TOKEN)")
     args = p.parse_args()
 
     if not os.path.exists(args.db):
@@ -1016,6 +1018,16 @@ def main() -> int:
         path = write_html(conn, args.html or None, args.bars, args.tape)
         size = os.path.getsize(path) / 1e6
         print(f"wrote {path} ({size:.2f} MB)")
+        if args.publish:
+            token = os.environ.get('GITHUB_TOKEN')
+            if not token:
+                print("WARNING: --publish requested but GITHUB_TOKEN is not set; skipping.",
+                      file=sys.stderr)
+            else:
+                from datetime import datetime
+                from redhood_aggregator import GitHubPagesPublisher
+                GitHubPagesPublisher(token)._publish_terminal(
+                    datetime.now().strftime('%Y-%m-%d %H:%M UTC'))
         if args.stats:
             _print_stats(build_bundle(conn, args.bars, args.tape))
         if args.open:
