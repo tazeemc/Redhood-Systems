@@ -34,6 +34,7 @@
 - **Power BI Export:** SQLite → Power BI pipeline with Power Query (M), DAX measures, and report layout (`powerbi/`)
 - **RedHood Reads HTML Report:** Styled editorial card report generated every run
 - **RedHood Terminal:** Keyboard-driven multi-panel terminal over the whole database — candlestick charts with volume and overlays, a sortable monitor, the narrative blotter, regime and realised-alpha analytics, and ▲ markers on the price showing where the system actually had a thesis and what it earned (`redhood_terminal.py`, `docs/terminal.html`)
+- **RedHood App:** one local application over the whole platform — live thermodynamic regime per symbol, a Kelly position sizer (univariate / multivariate / fractional, regime-scaled), the narrative blotter, and pipeline runs started from the browser, with the Terminal one key away (`redhood_app.py`, `kelly_sizer.py`, `assets/app/`)
 - **X/Twitter Archive:** the closed X record (2026-02 .. 2026-08) preserved in `twitter_archive` after Nitter's shutdown (`archive_twitter.py`)
 - **Trading System Analysis:** Thermodynamic position-sizing model via `run.ps1`
 - **Multi-Source Aggregation:** Substack RSS and public Telegram channels (via the `t.me/s/` web preview, no bot token required, paged back via `?before=` for high-volume channels — currently [@marketfeed](https://t.me/marketfeed), [@tradehaven](https://t.me/tradehaven), [@financefeeds](https://t.me/financefeeds), [@WatcherGuru](https://t.me/WatcherGuru), [@walterbloomberg](https://t.me/walterbloomberg), [@financialjuice](https://t.me/financialjuice) and [@ahboyashreads](https://t.me/ahboyashreads)). X/Twitter was dropped on 2026-11-01 when Nitter shut down; [@walterbloomberg](https://t.me/walterbloomberg) and [@financialjuice](https://t.me/financialjuice) are the Telegram mirrors of the X accounts that carried the most signal
@@ -123,6 +124,29 @@ python redhood_aggregator.py
 # Last 24 hours
 python redhood_aggregator.py --hours 24
 ```
+
+### Run the App (everything in one window)
+
+```bash
+pip install fastapi uvicorn numpy      # already in requirements.txt
+python redhood_app.py                  # opens http://127.0.0.1:8800/
+python redhood_app.py --symbols SPY,NU,BTC --port 9000 --no-open
+```
+
+| Tab | What it does |
+|-----|--------------|
+| `1` Overview   | Regime card per symbol (live closes), portfolio heat, realised alpha vs SPY, latest narratives |
+| `2` Regime     | `redhood_regime_detector` v2 on ~2 years of daily closes: price with a regime ribbon, T, eta, D and the signal multiplier against their calibrated thresholds |
+| `3` Kelly      | `kelly_sizer`: univariate and multivariate (Nekrasov) Kelly, fractional Kelly, regime scaling, position and gross caps, growth curves, dollar sizes |
+| `4` Narratives | The blotter from `redhood.db` with grades, tickers and realised returns; filter by text or ticker |
+| `5` Pipeline   | Run the aggregator, re-score, or rebuild the terminal, with live output. Publishing to GitHub Pages is off unless ticked |
+| `6` Terminal   | The RedHood Terminal in live mode (`/terminal`) |
+
+Prices come live from Yahoo Finance's chart endpoint and are cached for five
+minutes; if Yahoo cannot be reached the app falls back to the `prices` table and
+the indicator in the top bar changes from `LIVE` to `DB CACHE`. `BTC`, `ETH` and
+`SOL` are mapped to their `-USD` pairs. The server binds to `127.0.0.1` only and
+refuses cross-origin requests, so nothing outside your machine can start a run.
 
 ### Score, Grade & Track P&L (runs automatically after each aggregation)
 
