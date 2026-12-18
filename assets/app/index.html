@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedHood Systems</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230A0A0A'/%3E%3Cpath d='M3 13V3h5.2a3 3 0 0 1 1.3 5.7L12.8 13h-2.6L7.4 9H5.2v4z M5.2 5v2.2h2.6a1.1 1.1 0 0 0 0-2.2z' fill='%23C1121F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/app/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">RH</span><span class="name">REDHOOD <i>//</i> SYSTEMS</span></div>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-tab="overview"><kbd>1</kbd>Overview</button>
+    <button role="tab" data-tab="regime"><kbd>2</kbd>Regime</button>
+    <button role="tab" data-tab="kelly"><kbd>3</kbd>Kelly</button>
+    <button role="tab" data-tab="narratives"><kbd>4</kbd>Narratives</button>
+    <button role="tab" data-tab="pipeline"><kbd>5</kbd>Pipeline</button>
+    <a href="/terminal" target="_blank" rel="noopener"><kbd>6</kbd>Terminal &#8599;</a>
+  </nav>
+  <form class="symbols" id="symform" autocomplete="off">
+    <label for="syms">SYMBOLS</label>
+    <input id="syms" spellcheck="false" maxlength="120" aria-label="Symbols, comma separated">
+    <button type="submit" title="Apply symbols and refetch prices (R)">&#8635; Refresh</button>
+  </form>
+  <div class="feed" id="feed" title="Price source">&#9679; &mdash;</div>
+</header>
+
+<main id="view" tabindex="-1"><div class="loading">Loading&hellip;</div></main>
+
+<footer class="foot">
+  <span id="foot-left">RedHood Systems app</span>
+  <span id="foot-right">Not financial advice. Prices: Yahoo Finance, cached 5 min.</span>
+</footer>
+
+<script src="/assets/app/app.js"></script>
+</body>
+</html>
