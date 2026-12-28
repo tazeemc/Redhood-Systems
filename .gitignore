@@ -41,3 +41,7 @@ redhood.db.bak-*
 
 # Stray wheel downloads
 *.whl
+
+# Unattended daily publish (scripts/daily_publish.ps1)
+/logs/
+.daily-runtime

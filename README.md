@@ -291,6 +291,21 @@ the tracked-handle roster, all rows marked inactive.
 
 ---
 
+## Automated daily publish (Windows)
+
+A Windows scheduled task runs the tape every day and publishes it to GitHub
+Pages. Give it its own clone, because it hard-resets that folder to
+`origin/main` before each run:
+
+```powershell
+git clone https://github.com/tazeemc/Redhood-Systems.git ..\Redhood-Daily
+# copy .env and redhood.db into ..\Redhood-Daily, then from inside it:
+.\scripts\install_daily_task.ps1            # daily at 08:00, last 24 hours
+```
+
+Use `-At 17:30` for another time or `-Uninstall` to remove it. It runs while you
+are signed in, catches up on a missed run, and logs to `logs\`.
+
 ## Project Structure
 
 ```
