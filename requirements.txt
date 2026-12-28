@@ -22,10 +22,11 @@ matplotlib>=3.7.0
 # the rest of the pipeline work without it.
 yfinance>=0.2.40
 
-# Optional: For web interface
+# For the local app (redhood_app.py); numpy above is required by it too
 fastapi>=0.109.0
 uvicorn>=0.27.0
 
 # Dev / CI: tests and static analysis (see .github/workflows/ci.yml)
 pytest>=8.0.0
+httpx>=0.27.0              # FastAPI TestClient (tests/test_app.py)
 ruff>=0.4.0
