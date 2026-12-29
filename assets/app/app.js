@@ -18,7 +18,7 @@ const S = {
   regimeSel: store.get('regimeSel', null),
   kelly: null,
   kp: Object.assign({ fraction: 0.5, rf: 0.04, lookback: 252, equity: 100000, position_cap: 0.25,
-                      gross_cap: 1, long_only: true, regime_mode: 'market' }, store.get('kelly', {})),
+                      gross_cap: 1, tail_budget: 0, long_only: true, regime_mode: 'market' }, store.get('kelly', {})),
   nar: null, narQ: '',
   job: null, logNext: 0, logLines: [], pollTimer: null,
 };
@@ -344,12 +344,31 @@ function kellyControls() {
     <div><label for="k-equity">Equity $</label><input type="number" id="k-equity" min="100" step="100" value="${p.equity}"></div>
     <div><label for="k-cap">Position cap %</label><input type="number" id="k-cap" min="1" max="500" step="1" value="${(p.position_cap * 100).toFixed(0)}"></div>
     <div><label for="k-gross">Gross cap %</label><input type="number" id="k-gross" min="1" max="1000" step="5" value="${(p.gross_cap * 100).toFixed(0)}"></div>
+    <div><label for="k-tail" title="Scale the book down so that every asset's 1-in-250-day loss landing together costs at most this share of equity. 0 = off.">Tail budget % (0 = off)</label><input type="number" id="k-tail" min="0" max="100" step="0.5" value="${(p.tail_budget * 100).toFixed(1)}"></div>
     <div><label for="k-mode">Regime scaling</label><select id="k-mode">
       <option value="market"${p.regime_mode === 'market' ? ' selected' : ''}>Market (SPY)</option>
       <option value="asset"${p.regime_mode === 'asset' ? ' selected' : ''}>Per asset</option>
       <option value="off"${p.regime_mode === 'off' ? ' selected' : ''}>Off</option></select></div>
     <label class="check"><input type="checkbox" id="k-long"${p.long_only ? ' checked' : ''}>Long only</label>
   </form></div>`;
+}
+
+function tailPanel(k) {
+  const t = k.tail, n = t.one_in_n;
+  const rows = k.assets.map((a) => {
+    const x = a.tail;
+    return `<tr><td><b>${esc(a.symbol)}</b></td><td class="strong">${fx(x.alpha)}</td><td>${num(x.alpha_lo) ? fx(x.alpha_lo, 1) + '–' + fx(x.alpha_hi, 1) : '—'}</td><td>${fx(x.alpha_rank)}</td>
+      <td class="strong">${pct(x.loss_1_in_n)}</td><td>${pct(x.worst)}</td><td>${pct(Math.abs(a.weight || 0) * x.loss_1_in_n, 2)}</td></tr>`;
+  }).join('');
+  const flags = k.assets.filter((a) => a.tail.flags.length)
+    .map((a) => `<div class="warnbox"><b>${esc(a.symbol)}</b>: ${esc(a.tail.flags.join('; '))}</div>`).join('');
+  const line = !t.budget ? `Tail budget is off. If every 1-in-${n}-day loss landed together the book would lose <b>${pct(t.heat, 2)}</b> of equity.`
+    : t.scale < 1 ? `Tail budget <b>${pct(t.budget)}</b> is binding: the book was scaled by ${fx(t.scale, 2)}× (joint tail loss ${pct(t.heat_before, 2)} → ${pct(t.heat, 2)}).`
+      : `Within the ${pct(t.budget)} tail budget: joint tail loss ${pct(t.heat, 2)} of equity.`;
+  return `<div class="panel"><h2>Tail risk <span>what mean and variance miss</span></h2>
+    <div class="scroll"><table><thead><tr><th>Asset</th><th>Tail index (Hill)</th><th>95% band</th><th>Tail index (rank)</th><th>1-in-${n}-day loss</th><th>Worst seen</th><th>Hit to equity</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="body note stack"><div>${line}</div>
+      <div class="dim">Tail index α: lower = heavier tail. At or below 2 variance does not exist; at or below 4 kurtosis does not. Odds are over all days, not losing days. The band assumes independent days, so the real uncertainty is wider.</div>${flags}</div></div>`;
 }
 
 function renderKelly() {
@@ -382,6 +401,7 @@ function renderKelly() {
         <div class="panel"><h2>Kelly growth curves <span>g(f) = r + f(μ−r) − ½f²σ²</span></h2>${chartBox('k-curve')}<div class="legend" id="k-legend"></div></div>
         <div class="panel"><h2>Weights by layer <span>fraction of equity</span></h2><div class="body"><div class="bars">${bars}</div></div></div>
       </div>
+      ${tailPanel(k)}
       <div class="grid g-2">
         <div class="panel"><h2>Correlation <span>daily returns</span></h2>${corr}</div>
         <div class="panel"><h2>Caveat</h2><div class="body note">
@@ -415,7 +435,7 @@ function bindKelly() {
     const n = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
     Object.assign(S.kp, {
       fraction: n('#k-fraction', 0.5), rf: n('#k-rf', 4) / 100, lookback: Math.round(n('#k-lookback', 252)),
-      equity: n('#k-equity', 100000), position_cap: n('#k-cap', 25) / 100, gross_cap: n('#k-gross', 100) / 100,
+      equity: n('#k-equity', 100000), position_cap: n('#k-cap', 25) / 100, gross_cap: n('#k-gross', 100) / 100, tail_budget: n('#k-tail', 0) / 100,
       regime_mode: $('#k-mode').value, long_only: $('#k-long').checked,
     });
     store.set('kelly', S.kp);

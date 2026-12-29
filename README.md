@@ -138,7 +138,7 @@ python redhood_app.py --symbols SPY,NU,BTC --port 9000 --no-open
 |-----|--------------|
 | `1` Overview   | Regime card per symbol (live closes), portfolio heat, realised alpha vs SPY, latest narratives |
 | `2` Regime     | `redhood_regime_detector` v2 on ~2 years of daily closes: price with a regime ribbon, T, eta, D and the signal multiplier against their calibrated thresholds |
-| `3` Kelly      | `kelly_sizer`: univariate and multivariate (Nekrasov) Kelly, fractional Kelly, regime scaling, position and gross caps, growth curves, dollar sizes |
+| `3` Kelly      | `kelly_sizer`: univariate and multivariate (Nekrasov) Kelly, fractional Kelly, regime scaling, position and gross caps, growth curves, dollar sizes. `tail_risk` adds each asset's tail index and 1-in-250-day loss, and an optional tail budget that scales the book down |
 | `4` Narratives | The blotter from `redhood.db` with grades, tickers and realised returns; filter by text or ticker |
 | `5` Pipeline   | Run the aggregator, re-score, or rebuild the terminal, with live output. Publishing to GitHub Pages is off unless ticked |
 | `6` Terminal   | The RedHood Terminal in live mode (`/terminal`) |

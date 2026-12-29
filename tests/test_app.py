@@ -199,3 +199,16 @@ def test_fetch_yahoo_parses_the_chart_payload(monkeypatch):
     # the null close is dropped and the same-day live bar replaces, not duplicates
     assert got['rows'] == [('2025-12-01', 100.0), ('2025-12-03', 103.0)]
     assert got['last'] == 103.5 and got['prev'] == 100.0
+
+
+def test_kelly_reports_tails_and_applies_the_budget(client):
+    url = '/api/kelly?symbols=NU,BTC&regime_mode=off&long_only=false'   # both sides, so weights are non-zero
+    base = client.get(url).json()
+    assert base['tail']['budget'] is None and base['tail']['scale'] == 1.0      # off unless asked for
+    assert all(a['tail']['loss_1_in_n'] > 0 for a in base['assets'])
+    heat = base['tail']['heat']
+    assert heat > 0
+    cut = client.get(f'{url}&tail_budget={heat / 2}').json()
+    assert cut['tail']['scale'] == pytest.approx(0.5, abs=0.01)
+    assert cut['gross'] == pytest.approx(base['gross'] / 2, abs=0.01)
+    assert client.get(url + '&tail_budget=2').status_code == 422
