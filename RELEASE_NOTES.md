@@ -5,6 +5,11 @@
 ## Unreleased
 
 ### Changes
+- **Heavy-tail risk in the Kelly sizer.** New module `tail_risk.py` estimates each asset's tail index (Hill and
+  log-rank regression, with a cut-off stability check) and fits a generalised Pareto to large losses to read off a
+  1-in-250-day loss, counted over all days. The app's Kelly tab shows these with warnings when the estimates are
+  fragile. An opt-in `tail_budget` scales the book down until all of those losses landing on one day would cost no
+  more than the budget. It is off by default, so existing sizes do not change.
 - **Report synopsis written as one continuous piece.** The opening "Market Intelligence Synopsis" used to be
   stitched from fragments: the lead narrative's rationale, then the second narrative's raw trade line followed by
   "Market participants are closely monitoring ...", then "However, analysts have flagged material downside risks."

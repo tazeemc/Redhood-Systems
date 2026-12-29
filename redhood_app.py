@@ -6,7 +6,8 @@ rather than re-implementing them:
 
   OVERVIEW    live regime per symbol, portfolio heat, realised alpha, latest run
   REGIME      redhood_regime_detector v2 on live daily closes, with history
-  KELLY       kelly_sizer: univariate / multivariate / fractional, regime-scaled
+  KELLY       kelly_sizer: univariate / multivariate / fractional, regime-scaled,
+              with tail_risk estimates and an optional tail budget
   NARRATIVES  the narrative blotter from redhood.db (grades, tickers, returns)
   PIPELINE    run redhood_aggregator.py / score_narratives.py from the browser
   TERMINAL    the RedHood Terminal in live mode (same page as docs/terminal.html)
@@ -526,6 +527,7 @@ def create_app(db_path: str = DB_PATH, default_symbols: list[str] | None = None)
               position_cap: float = Query(0.25, gt=0, le=5),
               gross_cap: float = Query(1.0, gt=0, le=10),
               long_only: bool = True,
+              tail_budget: float = Query(0.0, ge=0.0, le=1.0),
               regime_mode: str = Query('market', pattern='^(market|asset|off)$'),
               base_temp: float = Query(0.15, gt=0.01, le=1.5)):
         syms = [s for s in parse_symbols(symbols, [s for s in defaults if s != MARKET_SYMBOL])]
@@ -553,7 +555,7 @@ def create_app(db_path: str = DB_PATH, default_symbols: list[str] | None = None)
         book = kelly_sizer.size_book(
             {s: fetched[s]['rows'] for s in syms}, fraction=fraction, rf=rf, lookback=lookback,
             regime_multiplier=mult, position_cap=position_cap, gross_cap=gross_cap,
-            equity=equity, long_only=long_only)
+            equity=equity, long_only=long_only, tail_budget=tail_budget)
         book['regime'] = regime_info
         book['sources'] = {s: fetched[s]['source'] for s in syms}
         book['missing'] = [s for s in syms if not fetched[s]['rows']]

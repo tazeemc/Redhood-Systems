@@ -9,6 +9,10 @@ Three layers, each a pure function over daily closes:
                                                               quadratic approximation)
   3. Fractional Kelly      f   = fraction * F* * regime_multiplier,
                            then a per-position cap and a gross-exposure cap.
+  4. Tail budget (opt-in)  the capped book scaled down until every asset's
+                           1-in-N-day loss landing together costs no more than
+                           `tail_budget` of equity (see tail_risk.py). Layers
+                           1-3 see only mean and variance; this one sees tails.
 
 mu and Sigma are annualised sample moments of simple daily returns over a
 trailing lookback. Kelly is extremely sensitive to mu, and a trailing mean is
@@ -29,6 +33,8 @@ from __future__ import annotations
 import math
 
 import numpy as np
+
+import tail_risk
 
 TRADING_DAYS = 252
 RIDGE = 1e-8                       # keeps Sigma invertible for near-collinear assets
@@ -154,13 +160,18 @@ def size_book(series: dict[str, list[tuple[str, float]]], *,
               fraction: float = 0.5, rf: float = 0.04, lookback: int = TRADING_DAYS,
               regime_multiplier: float | dict[str, float] = 1.0,
               position_cap: float = 0.25, gross_cap: float = 1.0,
-              equity: float = 100_000.0, long_only: bool = True) -> dict:
+              equity: float = 100_000.0, long_only: bool = True,
+              tail_budget: float | None = None) -> dict:
     """Size a book of assets end to end.
 
     regime_multiplier is either one scalar for the whole book (the market
     regime) or a dict symbol -> multiplier (each asset's own regime). Either
     way it is clamped to [0, 1]: a calm regime restores the fractional Kelly
     weight, it never exceeds it.
+
+    tail_budget is a fraction of equity (0.05 = 5%); None or 0 leaves sizing
+    unchanged. Tail estimates are reported either way. They use each asset's
+    whole price history, not `lookback`: the tail is where data is scarcest.
     """
     fraction = min(max(float(fraction), 0.0), 1.0)
     symbols, dates, rets = align_returns(series, lookback)
@@ -168,8 +179,9 @@ def size_book(series: dict[str, list[tuple[str, float]]], *,
            'from': dates[0] if dates else None, 'to': dates[-1] if dates else None,
            'params': {'fraction': fraction, 'rf': rf, 'lookback': int(lookback),
                       'position_cap': position_cap, 'gross_cap': gross_cap,
-                      'equity': equity, 'long_only': bool(long_only)},
-           'assets': [], 'corr': [], 'gross': 0.0, 'cash': 1.0, 'portfolio': None}
+                      'equity': equity, 'long_only': bool(long_only),
+                      'tail_budget': tail_budget or None},
+           'assets': [], 'corr': [], 'gross': 0.0, 'cash': 1.0, 'portfolio': None, 'tail': None}
     if not symbols or rets.shape[0] < 20:
         out['error'] = (f"need at least 20 common trading days, have {out['n_days']}"
                         if symbols else "no price data")
@@ -190,7 +202,11 @@ def size_book(series: dict[str, list[tuple[str, float]]], *,
     mults = np.array([mult_for(s) for s in symbols])
     fractional = multi * fraction
     scaled = fractional * mults
-    final = apply_caps(scaled, position_cap, gross_cap)
+    capped = apply_caps(scaled, position_cap, gross_cap)
+    tails = [tail_risk.tail_profile(series[s], side='gain' if capped[i] < 0 else 'loss')
+             for i, s in enumerate(symbols)]
+    final, tail_heat, tail_scale = tail_risk.apply_tail_budget(
+        capped, [t['loss_1_in_n'] for t in tails], tail_budget)
 
     with np.errstate(divide='ignore', invalid='ignore'):
         denom = np.outer(sig, sig)
@@ -211,9 +227,13 @@ def size_book(series: dict[str, list[tuple[str, float]]], *,
             'scaled': _clean(scaled[i], 4),
             'weight': _clean(final[i], 4),
             'dollars': _clean(final[i] * equity, 2),
+            'tail': {key: _clean(v) if isinstance(v, float) else v for key, v in tails[i].items()},
             'curve': growth_curve(float(mu[i]), float(sig[i]), rf),
         })
     out['corr'] = [[_clean(c, 3) for c in row] for row in corr]
+    out['tail'] = {'one_in_n': tail_risk.ONE_IN_N, 'budget': tail_budget or None,
+                   'heat_before': _clean(tail_heat), 'heat': _clean(tail_heat * tail_scale),
+                   'scale': _clean(tail_scale)}
     gross = float(np.abs(final).sum())
     out['gross'] = _clean(gross, 4)
     out['cash'] = _clean(1.0 - float(final.sum()), 4)
