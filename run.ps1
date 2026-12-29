@@ -22,8 +22,8 @@
 # Symbols: when -Symbols is not passed, the list is pulled from your merged
 # TradingView + Yahoo Finance watchlist (watchlist.py, backed by redhood.db).
 # Refresh it with `python watchlist.py --sync` after updating the export files
-# in watchlists/. If the watchlist can't be resolved, falls back to NU + BTC +
-# FAANG + WMT so a run is never left with no symbols.
+# in watchlists/. If the watchlist can't be resolved, falls back to
+# $FallbackSymbols (below) so a run is never left with no symbols.
 
 param(
     [double]$Hours          = 0.75,             # default: 45 minutes  |  common: 5 (5h), 24 (full day)
@@ -51,7 +51,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 
 # --- Resolve trading symbols from the watchlist ----------------------------
 # Historical default, used only if the watchlist can't be resolved.
-$FallbackSymbols = @("NU", "BTC-USD", "BLSH", "NVDA", "META", "AAPL", "AMZN", "NFLX", "GOOGL", "WMT")
+$FallbackSymbols = @("NU", "BTC-USD", "BLSH", "NVDA", "AVGO", "MU", "META", "AAPL", "AMZN", "NFLX", "GOOGL", "WMT")
 
 if ($Symbols.Count -eq 0 -and -not $SkipTrading) {
     $watchlistScript = Join-Path $ScriptDir "watchlist.py"

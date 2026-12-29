@@ -102,6 +102,14 @@ class Config:
 
     # Public Telegram channels (scraped via the t.me/s/ web preview — no API key
     # or bot token required). This is now the pipeline's only social source.
+    #
+    # The list is kept by hand. As of 2026-11-14 it follows the maintainer's own
+    # Telegram reading list (a chat folder), as far as the web preview can read
+    # it, plus @financialjuice. Nothing syncs: a Telegram folder is private to
+    # an account, so a channel has to be added here to be scraped, and only
+    # channels with a public https://t.me/s/<handle> page can be. A channel
+    # whose /s/ page redirects to t.me/<handle> (e.g. @rektproof) has no
+    # preview and cannot be listed.
     TELEGRAM_CHANNELS = [
         'marketfeed',      # high-volume macro/markets headline wire
         'tradehaven',      # macro / geopolitics / rates-FX wire with a daily KEY DATA calendar
@@ -111,6 +119,19 @@ class Config:
         'walterbloomberg',  # terminal headlines; the mirror of X's @DeItaone
         'financialjuice',   # macro squawk; the mirror of X's @financialjuice
         'ahboyashreads',   # on-chain security, exploit and protocol-risk reads
+        # Added 2026-11-12 from the same list. The quoted name is the channel's
+        # title in Telegram, where it differs from the handle.
+        'marketsAlpha',         # "Alpha": high-volume geopolitics/markets headlines, auto-rewritten
+        'fxstreetforex',        # "FXStreet Forex News": FX, gold and central-bank article teasers, with house promos
+        'wublockchainenglish',  # "Wu Blockchain News": crypto news, Asia-weighted
+        'cointelegraph',        # crypto news wire
+        'OneCryptoFeed',        # "One Crypto Feed with Avalanche": aggregated crypto headlines
+        'finbold',              # "Finbold - Finance & Crypto News": equities and crypto articles
+        'CryptoNarratives1',    # "Crypto Narratives": crypto narrative and rotation commentary
+        'cryptogoodreads',      # "Crypto Goodreads": curated links to crypto threads and articles
+        'ponzitrades',          # "Ponzi Trades": one trader's low-volume channel; terse position notes, X links, sponsor promos
+        # Added 2026-11-14.
+        'degentradinghouse',    # "degen trading": a trader community; X links, pre-market notes, reposted headlines
     ]
     # Each t.me/s/ page holds ~20 posts. Paging back (via ?before=<id>) stops
     # once a channel reaches the window's cutoff; this ceiling is only a safety
@@ -283,7 +304,10 @@ class RSSFeedScraper:
                 source_name = feed.feed.get('title', 'Unknown RSS')
 
                 for entry in feed.entries[:10]:  # Limit to 10 most recent
-                    pub_date = datetime(*entry.published_parsed[:6])
+                    # feedparser normalises published_parsed to UTC, while the cutoff
+                    # (like the Telegram timestamps) is naive local time.
+                    pub_date = (datetime(*entry.published_parsed[:6], tzinfo=timezone.utc)
+                                .astimezone().replace(tzinfo=None))
 
                     if pub_date < cutoff_time:
                         continue
@@ -318,9 +342,19 @@ class TelegramScraper:
 
     # Each rendered message lives in its own ``tgme_widget_message_wrap`` block.
     _TEXT_RE = re.compile(
-        r'<div class="tgme_widget_message_text[^"]*"[^>]*>(?P<text>.*?)</div>',
+        r'<div class="(?P<cls>tgme_widget_message_text[^"]*)"[^>]*>(?P<text>.*?)</div>',
         re.DOTALL,
     )
+    # A reply shows the post it answers first, in a text div of its own (class
+    # js-message_reply_text); the reply's own text is the div after it.
+    _REPLY_QUOTE_CLASS = 'js-message_reply_text'
+    # Telegram's link-preview card. Curated-link channels post a bare URL and
+    # leave the substance of the post here.
+    _PREVIEW_TITLE_RE = re.compile(
+        r'<div class="link_preview_title"[^>]*>(?P<text>.*?)</div>', re.DOTALL)
+    _PREVIEW_DESC_RE = re.compile(
+        r'<div class="link_preview_description"[^>]*>(?P<text>.*?)</div>', re.DOTALL)
+    _URL_ONLY_RE = re.compile(r'^\s*(?:https?://\S+\s*)+$')
     _TIME_RE = re.compile(r'<time[^>]*datetime="(?P<dt>[^"]+)"')
     _POST_RE = re.compile(r'data-post="(?P<post>[^"]+)"')
 
@@ -331,6 +365,30 @@ class TelegramScraper:
         text = re.sub(r'<[^>]+>', '', text)
         text = _html.unescape(text)
         return re.sub(r'\n{3,}', '\n\n', text).strip()
+
+    def _own_text(self, block: str):
+        """Raw HTML of the post's own text, skipping the quote a reply shows first."""
+        for m in self._TEXT_RE.finditer(block):
+            if self._REPLY_QUOTE_CLASS not in m.group('cls'):
+                return m.group('text')
+        return None
+
+    def _with_link_preview(self, content: str, block: str) -> str:
+        """Give a link-only post the title and description of the page it links to.
+
+        Without this the model, and the report's signal card, see a bare URL.
+        """
+        if not self._URL_ONLY_RE.match(content):
+            return content
+        parts = []
+        for pattern in (self._PREVIEW_TITLE_RE, self._PREVIEW_DESC_RE):
+            m = pattern.search(block)
+            if m:
+                text = ' '.join(self._clean(m.group('text')).split())
+                if text:
+                    parts.append(text)
+        joined = ' — '.join(parts)
+        return f"{joined}\n{content}" if parts else content
 
     def fetch(self, channels: list[str], hours_back: float = 24,
               max_pages: int = 1) -> list[FeedItem]:
@@ -357,6 +415,7 @@ class TelegramScraper:
             oldest_ts = None
             stopped_short = None    # why paging stopped before the cutoff
             seen_urls = set()
+            saw_posts = False   # the page listed posts, whether or not any is in the window
             before = None   # oldest post id seen so far; None = newest page
             while True:
                 if pages:
@@ -369,6 +428,7 @@ class TelegramScraper:
                 pages += 1
                 page_items, oldest_id, reached_cutoff = self._parse_page(
                     page, handle, url, cutoff_time)
+                saw_posts = saw_posts or oldest_id is not None
                 page_items = [i for i in page_items if i.url not in seen_urls]
                 seen_urls.update(i.url for i in page_items)
                 items.extend(page_items)
@@ -392,7 +452,10 @@ class TelegramScraper:
                 before = oldest_id
 
             if found == 0:
-                print(f"   ⚠️  No recent messages parsed for Telegram @{handle}")
+                if saw_posts:
+                    print(f"   💤 Telegram @{handle}: quiet, no text posts in the last {hours_back:g}h")
+                else:
+                    print(f"   ⚠️  No recent messages parsed for Telegram @{handle}")
                 continue
             span = (f"{found} posts across {pages} page(s), "
                     f"oldest {oldest_ts:%Y-%m-%d %H:%M}")
@@ -433,14 +496,15 @@ class TelegramScraper:
                     oldest_id = (int(post_id) if oldest_id is None
                                  else min(oldest_id, int(post_id)))
 
-            text_match = self._TEXT_RE.search(block)
+            raw_text = self._own_text(block)
             time_match = self._TIME_RE.search(block)
-            if not text_match or not time_match:
+            if raw_text is None or not time_match:
                 continue
 
-            content = self._clean(text_match.group('text'))
+            content = self._clean(raw_text)
             if not content:
                 continue
+            content = self._with_link_preview(content, block)
 
             try:
                 # e.g. "2026-07-01T12:34:56+00:00" — normalize to naive local
@@ -504,6 +568,247 @@ def _balance_feeds_by_author(feeds: list, max_feeds: int) -> list:
 
     selected.sort(key=lambda x: x.timestamp, reverse=True)
     return selected
+
+
+# ============================================================================
+# SYNOPSIS (the paragraphs that open the report)
+# ============================================================================
+
+# The prompt of the third model pass. The {{...}} placeholders are replaced with
+# str.replace (the text holds literal braces, so not str.format): see
+# _SYNOPSIS_VARIANTS and _synopsis_request.
+SYNOPSIS_PROMPT = """You are the editor of a market-intelligence desk note. Below is today's lead idea: its trade hypothesis, the reasoning behind it, the catalysts ahead and, where one exists, a risk manager's stress test of it (bear case, disconfirming signals, conviction sizing). Write the synopsis that opens the report, about this one idea: {{COUNT}} paragraphs that read as one continuous piece and carry the reader {{ARC}}.
+
+STRESS TEST: {{STRESS_STATUS}}
+
+MATERIAL:
+{{MATERIAL}}
+
+WHAT EACH PARAGRAPH DOES
+{{PLAN}}
+
+HOW THE PARAGRAPHS CONNECT (this is the point of the exercise)
+- The reader should never feel a jump. Each paragraph picks up the thought the one before it ended on, so end every paragraph but the last on the idea the next one develops.
+- Earn each turn with content: a cause, a condition, a consequence, a shared subject. Do not announce the turn. Never open a paragraph with "However", "But", "Yet", "Still", "That said", "On the other hand", "Meanwhile", "Analysts have flagged" or "Market participants are monitoring".
+- Vary the openings. Do not begin the piece with "The tape", and do not begin a later paragraph with a demonstrative ("That ...", "This ...", "Those ...") or with a phrase that announces what the next paragraph rests on ("What the position waits on ...", "The doubt rests on ..."). Carry the subject or the consequence forward in fresh words instead. Avoid stock phrases that would repeat every day, such as "the positioning that follows", "waits on", "still to come" and "the disconfirming signals are".
+- Vary who acts. "The desk" may appear, but not as the subject of every sentence; use plain statements and "the view" as well.
+- Confidence shades gradually: firm in the first paragraph, conditional after it. No paragraph flatly contradicts the one before it.
+
+RULES
+- Write about this one idea only.
+- Use only what is in the material, and stay close to its wording; paraphrase only to join one sentence to the next. Every figure, ticker, name, instrument and event must appear above, and figures are copied exactly, never rounded or converted. Keep names as given (a surname alone stays a surname) and keep qualifiers such as "e.g.", "3+", "about", "historically", "often" and "can": they are part of the claim.
+- Draw no conclusion of your own. Connect what the material says; where it does not say why something is so, do not say why.
+- Never refer to "the rationale", "the material" or "the narrative": state what the desk or the view holds.
+- Say what an event would do to the position only where the material says it; otherwise the event is simply still to come. Give no scenario of your own.
+- A sizing term (Quarter Size, Half Size, Pass) is used only where the material's own conviction line or rationale gives it.
+- Say "stress test" only for what sits on a "Stress test" line, and credit to the stress test everything that does, including the sizing and the reasons given for it. Everything else is the desk's own reasoning and must not be credited to a stress test or a risk manager.
+- Plain, measured news prose in complete sentences; check that every sentence has a subject that agrees with its verb. Write in the third person. At most one physics image in the whole piece.
+- No bullet points, headings, labels such as "Bull case:", markdown, or feed numbers.
+- Write tickers and sizing terms exactly as given (for example "Quarter Size").
+- {{LENGTH}}
+
+OUTPUT (strict JSON, nothing else):
+{{OUTPUT}}"""
+
+# What differs when the lead idea has no stress test (a failed or unmatched
+# stress-test pass): there is no case against to write from, and a model asked
+# for one invents it, so it writes two paragraphs and says so plainly.
+_SYNOPSIS_VARIANTS = {
+    True: {
+        'COUNT': 'three',
+        'ARC': 'from the case for the idea, through what is still unresolved, to the case against it',
+        'STRESS_STATUS': 'The idea has a stress test (the "Stress test" lines in the material).',
+        'PLAN': (
+            '1. The case for. What is moving, and the positioning that follows from it.\n'
+            '2. The balance. What is not yet settled: the catalysts the idea is waiting on, and what holds '
+            'the position back: the size the stress test settles on and its reasons (the "Stress test, '
+            'conviction" line), and any constraint the rationale itself names.\n'
+            '3. The case against. How the idea fails, and the evidence that would show it failing, taken '
+            'from its stress test (the bear case and the disconfirming signals). Never invent a bear case.'),
+        'LENGTH': '60 to 110 words per paragraph.',
+        'OUTPUT': '{"paragraphs": ["paragraph 1", "paragraph 2", "paragraph 3"]}',
+    },
+    False: {
+        'COUNT': 'two',
+        'ARC': 'from the case for the idea to what is still unresolved',
+        'STRESS_STATUS': ('The idea has NO stress test today. Do not use the words "stress test" or "bear case", '
+                          'and do not imply that any adversarial review took place.'),
+        'PLAN': (
+            '1. The case for. What is moving, and the positioning that follows from it.\n'
+            '2. The balance. What is not yet settled: the catalysts the idea is waiting on, named as '
+            'unresolved without saying how any of them would play out; what holds the position back (its '
+            'sizing and the constraints its rationale names); and the risks the rationale itself concedes. '
+            'Say in one short clause, in your own words, that no counter-argument has been tested today. There is no third '
+            'paragraph and no case against: do not write one.'),
+        'LENGTH': '60 to 110 words for the first paragraph; the second may be shorter and must not be padded.',
+        'OUTPUT': '{"paragraphs": ["paragraph 1", "paragraph 2"]}',
+    },
+}
+
+# Capitalised tokens a synopsis may use without them appearing in its source
+# material: acronyms any market note carries. Tickers and names are not here,
+# so one the material never mentioned is caught.
+_SYNOPSIS_COMMON_CAPS = frozenset({
+    'AI', 'US', 'USA', 'USD', 'UK', 'EU', 'UN', 'ETF', 'ETFS', 'CEO', 'CFO', 'CIO', 'IPO', 'FX', 'GDP',
+    'CPI', 'PPI', 'PCE', 'PMI', 'FOMC', 'FED', 'ECB', 'BOJ', 'BOE', 'SEC', 'DOJ', 'CFTC', 'FBI', 'OPEC',
+    'NATO', 'YTD', 'QE', 'QT', 'EPS', 'OK', 'TV', 'PM', 'AM', 'ET', 'UTC', 'II', 'III',
+})
+_SYNOPSIS_NUM_RE = re.compile(r'\d[\d,]*(?:\.\d+)?')
+_SYNOPSIS_CAPS_RE = re.compile(r'\b[A-Z][A-Z0-9]{1,5}\b')
+
+
+def _synopsis_material(narratives) -> str:
+    """The narratives and their stress tests, as the synopsis prompt's source text."""
+    blocks = []
+    for i, n in enumerate(narratives, 1):
+        lines = [f"NARRATIVE {i}{' (lead)' if i == 1 else ''}: {n.title}",
+                 f"Entropy risk: {n.entropy_risk}/10",
+                 f"Trade hypothesis: {n.hypothesis}",
+                 f"Rationale: {n.rationale}"]
+        if n.catalysts:
+            lines.append("Catalysts: " + '; '.join(str(c) for c in n.catalysts))
+        if n.bear_case:
+            lines.append(f"Stress test, bear case: {n.bear_case}")
+        if n.disconfirming_signals:
+            lines.append("Stress test, disconfirming signals: "
+                         + '; '.join(str(x) for x in n.disconfirming_signals))
+        if n.conviction_adjustment:
+            lines.append(f"Stress test, conviction: {n.conviction_adjustment}")
+        blocks.append('\n'.join(lines))
+    return '\n\n'.join(blocks)
+
+
+def _synopsis_request(narratives):
+    """The prompt for the synopsis pass, and what its reply is checked against.
+
+    Only the lead narrative goes in: a synopsis that may draw on the others
+    bridges them with links the material never makes. Returns (prompt, material,
+    stress_tested, paragraph_count). A lead without a stress test gets two
+    paragraphs, because the third (the case against) has nothing to be written
+    from.
+    """
+    lead = narratives[0]
+    stress_tested = bool(lead.bear_case)
+    material = _synopsis_material([lead])
+    prompt = SYNOPSIS_PROMPT
+    for key, value in _SYNOPSIS_VARIANTS[stress_tested].items():
+        prompt = prompt.replace('{{%s}}' % key, value)
+    prompt = prompt.replace('{{MATERIAL}}', material)     # last: the material is never re-scanned
+    return prompt, material, stress_tested, (3 if stress_tested else 2)
+
+
+def _synopsis_numbers(text: str) -> set:
+    return {m.group(0).replace(',', '') for m in _SYNOPSIS_NUM_RE.finditer(text or '')}
+
+
+def _synopsis_problems(paragraphs: list, material: str, stress_tested: bool = True,
+                       expected: int = 3) -> list:
+    """Why a model-written synopsis cannot be published (an empty list: it can).
+
+    The synopsis must not add facts, so every figure and every capitalised token
+    (a ticker, an acronym) has to occur in the material it was written from or be
+    a common acronym. When the lead was not stress-tested the synopsis must not
+    claim a stress test.
+    """
+    problems = []
+    if len(paragraphs) != expected:
+        problems.append(f"{len(paragraphs)} paragraphs (write exactly {expected})")
+    text = '\n'.join(paragraphs)
+    if re.search(r'(?m)^\s*(?:[-*\u2022#]|\d+[.)])\s', text) or '**' in text:
+        problems.append('markdown or list formatting')
+    numbers = sorted(_synopsis_numbers(text) - _synopsis_numbers(material))
+    if numbers:
+        problems.append('figures not in the material: ' + ', '.join(numbers[:6]))
+    known = set(_SYNOPSIS_CAPS_RE.findall(material)) | _SYNOPSIS_COMMON_CAPS
+    tokens = sorted(set(_SYNOPSIS_CAPS_RE.findall(text)) - known)
+    if tokens:
+        problems.append('tokens not in the material: ' + ', '.join(tokens[:6]))
+    if not stress_tested and re.search(r'stress[- ]?test|bear case', text, re.IGNORECASE):
+        problems.append('mentions a stress test although none was run')
+    if re.search(r'\bnarratives?\s*#?\d', text, re.IGNORECASE):
+        problems.append('refers to narratives by number')
+    return problems
+
+
+def _parse_synopsis(text: str) -> list:
+    """The "paragraphs" list from the model's JSON reply."""
+    t = text.strip()
+    if t.startswith('```'):
+        t = t.split('```')[1]
+        if t.startswith('json'):
+            t = t[4:]
+    data = json.loads(t.strip())
+    paragraphs = data.get('paragraphs') if isinstance(data, dict) else None
+    if not isinstance(paragraphs, list):
+        raise ValueError('reply has no "paragraphs" list')
+    return [str(p).strip() for p in paragraphs if str(p).strip()]
+
+
+def _sentence(text) -> str:
+    t = (text or '').strip()
+    return t if not t or t[-1] in '.!?\u2026' else t + '.'
+
+
+def _join_items(items, limit: int = 3) -> str:
+    return '; '.join(str(i).strip().rstrip('.') for i in (items or [])[:limit] if str(i).strip())
+
+
+def _split_conviction(text: str):
+    """("Quarter Size", "the governance tail is real...") from the stress test's
+    "Quarter Size \u2014 the governance tail is real..." (the reason may be absent)."""
+    text = (text or '').strip()
+    for dash in (' \u2014 ', ' - '):
+        head, sep, tail = text.partition(dash)
+        if sep:
+            return head.strip(), tail.strip()
+    return text, ''
+
+
+def _fallback_synopsis(narratives) -> list:
+    """Deterministic synopsis, for when the model's third pass is unavailable.
+
+    It stays on the lead narrative: its rationale, then what settles it (its
+    catalysts and its stress-test sizing, with one line on the next theme), then
+    the strongest pushback. The version it replaced stitched the second
+    narrative's trade line and an unrelated bear case under the lead's thesis.
+    """
+    if not narratives:
+        return []
+    lead = narratives[0]
+    paragraphs = []
+    thesis = _sentence(lead.rationale or lead.hypothesis)
+    if thesis:
+        paragraphs.append(thesis)
+
+    middle = []
+    catalysts = _join_items(lead.catalysts)
+    if catalysts:
+        middle.append(f"What settles it next: {catalysts}.")
+    if lead.conviction_adjustment:
+        size, reason = _split_conviction(lead.conviction_adjustment)
+        if size.lower().startswith('pass'):
+            middle.append("Until then the stress test advises passing on it"
+                          + (f": {reason}" if reason else '.'))
+        else:
+            middle.append(f"Until then the stress test holds the idea at {size}"
+                          + (f": {reason}" if reason else '.'))
+    if len(narratives) >= 2 and narratives[1].hypothesis:
+        second = narratives[1]
+        middle.append(f"The same tape carries a second theme, {second.title}: "
+                      f"{_sentence(second.hypothesis)}")
+    if middle:
+        paragraphs.append(' '.join(_sentence(m) for m in middle))
+
+    owner = lead if lead.bear_case else next((n for n in narratives[1:5] if n.bear_case), None)
+    if owner is not None:
+        opener = ("Where it goes wrong: " if owner is lead
+                  else f"The sharpest pushback is on {owner.title}: ")
+        text = opener + _sentence(owner.bear_case)
+        signs = _join_items(owner.disconfirming_signals)
+        if signs:
+            text += f" Signs of that: {signs}."
+        paragraphs.append(text)
+    return paragraphs
 
 
 class NarrativeExtractor:
@@ -694,6 +999,31 @@ IMPORTANT:
 - Match narrative_title exactly to the titles provided above
 - conviction_adjustment must start with one of: Full Size / Half Size / Quarter Size / Pass"""
 
+    @staticmethod
+    def _stress_key(title) -> str:
+        """Comparable form of a title: the model may echo the "NARRATIVE 2:" label
+        from the prompt, change the case or swap punctuation."""
+        t = re.sub(r'^\s*narrative\s*\d+\s*[:.\-\u2013\u2014]\s*', '', str(title or ''),
+                   flags=re.IGNORECASE)
+        return re.sub(r'[^a-z0-9]+', ' ', t.casefold()).strip()
+
+    @classmethod
+    def _match_stress_tests(cls, narratives: list['Narrative'], tests: list[dict]) -> list:
+        """One stress test (or None) per narrative: by title first, then, for the
+        narratives left over, by order, but only when the leftover tests line up
+        with them one for one."""
+        by_key = {}
+        for t in tests:
+            by_key.setdefault(cls._stress_key(t.get('narrative_title')), t)
+        matched = [by_key.get(cls._stress_key(n.title)) for n in narratives]
+        used = {id(m) for m in matched if m is not None}
+        spare = [t for t in tests if id(t) not in used]
+        open_slots = [i for i, m in enumerate(matched) if m is None]
+        if open_slots and len(spare) == len(open_slots):
+            for i, t in zip(open_slots, spare, strict=True):
+                matched[i] = t
+        return matched
+
     def _stress_test_narratives(self, narratives: list['Narrative']) -> list['Narrative']:
         """Second Claude pass: adversarial stress-test of each narrative."""
         prompt = self._build_adversarial_prompt(narratives)
@@ -711,22 +1041,68 @@ IMPORTANT:
                     response_text = response_text[4:]
 
             data = json.loads(response_text.strip())
-            stress_map = {
-                s['narrative_title']: s
-                for s in data.get('stress_tests', [])
-            }
+            tests = [t for t in data.get('stress_tests', []) if isinstance(t, dict)]
+            matched = self._match_stress_tests(narratives, tests)
 
-            for narrative in narratives:
-                st = stress_map.get(narrative.title, {})
+            for narrative, st in zip(narratives, matched, strict=True):
+                st = st or {}
                 narrative.bear_case = st.get('bear_case', '')
                 narrative.disconfirming_signals = st.get('disconfirming_signals', [])
                 narrative.conviction_adjustment = st.get('conviction_adjustment', '')
 
+            missing = sum(1 for st in matched if st is None)
+            if missing:
+                returned = ', '.join(repr(str(t.get('narrative_title', ''))[:40]) for t in tests) or 'none'
+                print(f"   ⚠️  Stress test matched {len(narratives) - missing} of "
+                      f"{len(narratives)} narratives; titles returned: {returned}")
             print("🔴 Adversarial stress-test complete")
         except Exception as e:
             print(f"⚠️  Stress-test pass failed: {e}")
 
         return narratives
+
+    def write_synopsis(self, narratives: list['Narrative']) -> list | None:
+        """Third pass: the report's opening synopsis as one continuous piece.
+
+        Written about the lead narrative from its own text and stress test rather
+        than stitched from fragments of several narratives, so the case for, the
+        open questions and the case against read as one argument. A reply that
+        adds facts or breaks the format gets one more try, told why it was
+        rejected; after that, or when the call itself fails, this returns None and
+        the report builds its deterministic synopsis from the same material.
+        """
+        if not narratives:
+            return None
+        base_prompt, material, stress_tested, expected = _synopsis_request(narratives)
+        prompt = base_prompt
+        problems: list = []
+        for attempt in (1, 2):
+            try:
+                response = self.client.messages.create(
+                    model=self.model,
+                    max_tokens=2000,
+                    messages=[{"role": "user", "content": prompt}]
+                )
+                reply = response.content[0].text
+            except Exception as e:
+                print(f"⚠️  Synopsis pass failed ({type(e).__name__}: {e}); using the deterministic synopsis")
+                return None
+            try:
+                paragraphs = _parse_synopsis(reply)
+                problems = _synopsis_problems(paragraphs, material, stress_tested, expected)
+            except ValueError as e:      # includes json.JSONDecodeError
+                paragraphs = []
+                problems = [f"unreadable reply ({type(e).__name__})"]
+            if not problems:
+                print(f"📝 Synopsis written ({len(paragraphs)} paragraphs)")
+                return paragraphs
+            if attempt == 1:
+                print("   ↻ Synopsis rejected (" + '; '.join(problems) + "); asking once more")
+                prompt = (base_prompt + "\n\nYOUR PREVIOUS REPLY WAS REJECTED: " + '; '.join(problems)
+                          + ". Write the paragraphs again, fixing exactly that and nothing else.")
+        print("⚠️  Synopsis pass rejected twice (" + '; '.join(problems)
+              + "); using the deterministic synopsis")
+        return None
 
     def _parse_claude_response(self, response_text: str, feeds: list[FeedItem]) -> list[Narrative]:
         """Parse Claude's JSON response into Narrative objects"""
@@ -1098,12 +1474,21 @@ class RedHoodAggregator:
         # Continuation flags: how often each theme already appeared (30-day window)
         self._flag_continuations(narratives)
 
+        # The synopsis that opens the report. None (the call failed or its reply
+        # was rejected) makes the report build its deterministic version instead.
+        try:
+            synopsis = self.ai_engine.write_synopsis(narratives)
+        except Exception as e:      # an embellishment: never lose the run over it
+            print(f"⚠️  Synopsis pass crashed ({type(e).__name__}: {e}); using the deterministic synopsis")
+            synopsis = None
+
         # Save results
         results = {
             'timestamp': datetime.now().isoformat(),
             'regime': regime_state.to_dict() if regime_state else None,
             'feeds': [f.to_dict() for f in all_feeds],
-            'narratives': [n.to_dict() for n in narratives]
+            'narratives': [n.to_dict() for n in narratives],
+            'synopsis': synopsis,
         }
 
         json_path, html_path = self._save_results(results, narratives, hours_back, trading_json, regime_state)
@@ -1255,6 +1640,8 @@ class RedHoodAggregator:
             ('BTC/USD',  'BTC-USD',   '{:,.0f}',  '$'),
             ('$BLSH',    'BLSH',      '{:.2f}',   '$'),
             ('$NVDA',    'NVDA',      '{:.2f}',   '$'),
+            ('$AVGO',    'AVGO',      '{:.2f}',   '$'),
+            ('$MU',      'MU',        '{:.2f}',   '$'),
             ('S&P 500',  '^GSPC',     '{:,.0f}',  ''),
             ('WTI',      'CL=F',      '{:.2f}',   '$'),
             ('GOLD',     'GC=F',      '{:,.0f}',  '$'),
@@ -1564,30 +1951,12 @@ class RedHoodAggregator:
                 f'</div>'
             )
 
-        # ---- BBC-style synopsis ----
-        bbc_paras = []
-        if narratives:
-            n1 = narratives[0]
-            lede = (n1.rationale if n1.rationale else n1.hypothesis)
-            if lede:
-                bbc_paras.append(H.escape(lede))
-
-            if len(narratives) >= 2:
-                n2 = narratives[1]
-                p2 = n2.hypothesis or ''
-                cats = [c for c in (n2.catalysts or []) if c][:2]
-                if cats:
-                    p2 += f" Market participants are closely monitoring {', '.join(c.lower() for c in cats)}."
-                if p2.strip():
-                    bbc_paras.append(H.escape(p2.strip()))
-
-            bears = [n.bear_case for n in narratives[:5] if n.bear_case]
-            if bears:
-                bbc_paras.append(H.escape(
-                    f"However, analysts have flagged material downside risks. {bears[0]}"
-                ))
-            elif len(narratives) >= 3 and narratives[2].hypothesis:
-                bbc_paras.append(H.escape(narratives[2].hypothesis))
+        # ---- Market Intelligence Synopsis ----
+        # Written by the model's third pass (NarrativeExtractor.write_synopsis).
+        # When that did not run or its reply was rejected, the deterministic
+        # version is built from the same narratives.
+        synopsis_paras = [str(p) for p in (results.get('synopsis') or []) if str(p).strip()]
+        bbc_paras = [H.escape(p) for p in (synopsis_paras or _fallback_synopsis(narratives))]
 
         if bbc_paras:
             byline = ' &middot; '.join(
@@ -1769,7 +2138,7 @@ class RedHoodAggregator:
   .topbar-date { font-size: 9px; letter-spacing: 0.1em; color: var(--text-muted); }
   .ticker-wrap { overflow: hidden; border-bottom: 1px solid var(--wire);
     background: var(--mid); padding: 7px 0; }
-  .ticker-inner { display: flex; gap: 0; animation: ticker 28s linear infinite; white-space: nowrap; }
+  .ticker-inner { display: flex; gap: 0; width: max-content; animation: ticker 60s linear infinite; white-space: nowrap; }
   @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
   .tick-item { display: inline-flex; align-items: center; gap: 6px; padding: 0 24px;
     font-size: 9.5px; letter-spacing: 0.08em; border-right: 1px solid var(--wire); }
@@ -1877,14 +2246,14 @@ class RedHoodAggregator:
     background: linear-gradient(180deg, rgba(184,151,90,0.10), rgba(184,151,90,0.02));
     box-shadow: inset 0 0 0 1px rgba(184,151,90,0.15); }
   .tw-card-cited::before, .tw-card-cited::after { border-color: rgba(184,151,90,0.7); }
-  .tw-head { display: flex; justify-content: space-between; align-items: baseline;
+  .tw-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
     gap: 8px; margin-bottom: 7px; }
   .tw-handle { color: var(--tangerine); font-weight: 500; letter-spacing: 0.05em; }
   .tw-meta { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
   .tw-cited { font-size: 7px; letter-spacing: 0.18em; color: var(--gold); font-weight: 600;
     border: 1px solid rgba(184,151,90,0.45); padding: 1px 5px; background: rgba(184,151,90,0.08); }
   .tw-ts { color: var(--text-muted); font-size: 8px; letter-spacing: 0.04em; }
-  .tw-body { color: rgba(245,240,232,0.82); flex: 1; }
+  .tw-body { color: rgba(245,240,232,0.82); flex: 1; overflow-wrap: anywhere; }
   .tw-link { display: inline-block; margin-top: 10px; font-size: 8px; letter-spacing: 0.16em;
     text-transform: uppercase; color: var(--pink); text-decoration: none;
     border-top: 1px solid var(--wire); padding-top: 7px; }
