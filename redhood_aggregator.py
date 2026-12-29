@@ -1548,7 +1548,11 @@ class RedHoodAggregator:
             return
         try:
             from score_narratives import score_all
-            since = datetime.now(timezone.utc).replace(tzinfo=None).date().isoformat()
+            # Narratives are stamped with local time (Narrative.date), so the cutoff
+            # must be the local date. The UTC date is already "tomorrow" in the
+            # evening west of Greenwich and would leave this run's own narratives
+            # ungraded, and no later run would pick them up.
+            since = datetime.now().date().isoformat()
             score_all(db_path=DB_PATH, since=since)
         except Exception as e:
             print(f"   ⚠️  Scoring step failed: {e}")
