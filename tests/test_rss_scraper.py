@@ -1,7 +1,7 @@
 """Tests for RSSFeedScraper, offline via a fake feedparser."""
 
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import redhood_aggregator
 from redhood_aggregator import FeedItem, RSSFeedScraper
@@ -21,7 +21,8 @@ class _FakeEntry(dict):
 
 
 def _entry(title, summary, link, age_hours=1):
-    published = datetime.now() - timedelta(hours=age_hours)
+    # feedparser normalises published_parsed to UTC
+    published = datetime.now(timezone.utc) - timedelta(hours=age_hours)
     return _FakeEntry({
         'title': title,
         'summary': summary,
@@ -79,3 +80,18 @@ def test_entry_guid_recorded_and_same_second_entries_keep_distinct_ids(monkeypat
     # The same guid seen again under any link or timestamp maps to the same id.
     assert first.id == FeedItem('rss', 'Doomberg', 'A', datetime.now(), url='https://elsewhere',
                                 metadata={'entry_id': 'guid-a'}).id
+
+
+def test_utc_publish_times_are_judged_in_local_time(monkeypatch):
+    # feedparser reports UTC; the cutoff and the Telegram timestamps are naive
+    # local time. Compared raw, a 4 h old item looked "in the future" on a
+    # UTC-5 machine and every RSS item came in up to 5 h outside the window.
+    url = 'https://doomberg.substack.com/feed'
+    _patch_parse(monkeypatch, {url: _FakeFeed('Doomberg', [
+        _entry('Inside', 'x', 'https://doomberg.substack.com/p/inside', age_hours=2),
+        _entry('Outside', 'y', 'https://doomberg.substack.com/p/outside', age_hours=4),
+    ])})
+    [item] = RSSFeedScraper.fetch([url], hours_back=3)
+    assert item.url.endswith('/inside')
+    assert item.timestamp.tzinfo is None
+    assert abs((datetime.now() - item.timestamp) - timedelta(hours=2)) < timedelta(minutes=2)

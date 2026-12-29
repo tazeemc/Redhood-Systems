@@ -2,6 +2,43 @@
 
 ---
 
+## Unreleased
+
+### Changes
+- **Report synopsis written as one continuous piece.** The opening "Market Intelligence Synopsis" used to be
+  stitched from fragments: the lead narrative's rationale, then the second narrative's raw trade line followed by
+  "Market participants are closely monitoring ...", then "However, analysts have flagged material downside risks."
+  and whichever bear case came first (not necessarily the lead's). The case for, the balance and the case against
+  therefore read as three unrelated blocks. A third model pass (`NarrativeExtractor.write_synopsis`, one extra call
+  per run) now writes it about the lead narrative from its own rationale, catalysts and stress test, so each
+  paragraph picks up where the last ended. It sees only the lead: given the others it bridged them with links the
+  material never makes. A lead without a stress test (a failed or unmatched stress-test pass) gets two paragraphs
+  and no "case against", which a model asked for one invents. The reply is checked before it is published: every
+  figure and capitalised token must occur in the source material, it must not claim a stress test that did not
+  run or refer to narratives by number, and it must be the requested number of paragraphs without list
+  formatting. A rejected reply gets one retry that says why; after that, or if the call fails, the report builds a
+  deterministic synopsis that stays on the lead narrative (`_fallback_synopsis`).
+- **Stress-test results are matched to narratives more robustly.** They were looked up by exact title, so a title
+  the model echoed slightly differently silently dropped that narrative's bear case, conviction sizing and
+  disconfirming signals (run #60 published with none, run #59 with four of five). Titles now compare ignoring case,
+  punctuation and a "NARRATIVE n:" label, leftovers pair by order when they line up one for one, and the run log
+  names what came back when something still does not match.
+- **Telegram: ten more channels** added to `Config.TELEGRAM_CHANNELS` (7 -> 17): @marketsAlpha, @fxstreetforex,
+  @wublockchainenglish, @cointelegraph, @OneCryptoFeed, @finbold, @CryptoNarratives1, @cryptogoodreads,
+  @ponzitrades and @degentradinghouse. The 50 posts sent to the model are still balanced per author, so with more
+  sources each one contributes fewer of them.
+- **Telegram: replies and link-only posts parse correctly.** A reply used to be stored with the text of the post it
+  quotes instead of its own; it now keeps its own text (a reply with none is skipped). A post that is only a URL
+  now carries the title and description of Telegram's link preview. A channel that is merely quiet in the window no
+  longer logs the same warning as one with no preview page.
+- **RSS window.** Feed publish times are UTC but were compared with a local cutoff, so each run took in up to the
+  UTC offset (5 h in UTC-5) more RSS items than `-Hours` asked for, and they sorted ahead of everything else.
+- **Report.** `$AVGO` and `$MU` join the ticker tape (and `run.ps1`'s fallback symbols). The tape now shrink-wraps
+  its track so the whole tape scrolls (the last entries were never reachable), signal-card headers wrap instead of
+  spilling into the next card, and long URLs no longer overflow a card body.
+
+---
+
 ## v1.4.1 — October 26, 2026
 
 ### Changes

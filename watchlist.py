@@ -45,9 +45,10 @@ DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'redhood.db')
 WATCHLIST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'watchlists')
 
 # Fallback used when no export files exist yet and the DB has no active rows,
-# so run.ps1 / the pipeline never end up with an empty symbol list. Mirrors the
-# historical run.ps1 default (NU + BTC + FAANG + WMT).
-DEFAULT_SYMBOLS = ["NU", "BTC-USD", "META", "AAPL", "AMZN", "NFLX", "GOOGL", "WMT"]
+# so run.ps1 / the pipeline never end up with an empty symbol list. Keep it in
+# step with the exports in watchlists/.
+DEFAULT_SYMBOLS = ["NU", "BTC-USD", "META", "AAPL", "AMZN", "NFLX", "GOOGL", "WMT",
+                   "NVDA", "AVGO", "MU"]
 
 # --- exchange / quote vocabularies used by the normalizer --------------------
 US_EQUITY_EXCHANGES = {

@@ -19,6 +19,15 @@ from redhood_aggregator import FeedItem, NarrativeExtractor, RedHoodAggregator  
 from redhood_regime_detector import RegimeDetector, calibrate  # noqa: E402
 
 
+# Uses only figures and tickers that occur in the LEAD fake narrative below (the
+# synopsis is written about the lead alone), as the synopsis guard requires.
+SYNOPSIS = [
+    'Defense procurement is the lead idea: a long in LMT and RTX held on a 6-month horizon.',
+    'The idea waits on the NATO summit, and it is held to Quarter Size because positioning is crowded.',
+    'The stress test names that crowding as the way it fails.',
+]
+
+
 class _FakeMessages:
     def __init__(self):
         self.prompts = []
@@ -32,6 +41,8 @@ class _FakeMessages:
                  'disconfirming_signals': ['ceasefire'], 'conviction_adjustment': 'Quarter Size — crowded'},
                 {'narrative_title': 'AI Capex Acceleration', 'bear_case': 'capex digestion',
                  'disconfirming_signals': ['guidance cut'], 'conviction_adjustment': 'Half Size — fine'}]})
+        elif '"paragraphs"' in prompt:      # the synopsis pass
+            text = json.dumps({'paragraphs': SYNOPSIS})
         else:
             text = json.dumps({'narratives': [
                 {'title': 'Defense Primes Procurement Surge', 'entropy_risk': 7,
@@ -131,3 +142,46 @@ def results_html_path(a):
     files = sorted(glob.glob(os.path.join(a.config.OUTPUT_DIR, 'redhood_reads_*.html')))
     assert files
     return files[-1]
+
+
+def test_run_publishes_the_model_written_synopsis(pipeline):
+    a, db, messages = pipeline
+    results = a.run(hours_back=1)
+    assert results['synopsis'] == SYNOPSIS
+    # the third pass saw the lead narrative and its stress test, and nothing else
+    prompt = next(p for p in messages.prompts if '"paragraphs"' in p)
+    assert 'Defense Primes Procurement Surge' in prompt and 'Quarter Size' in prompt
+    assert 'AI Capex Acceleration' not in prompt
+    html = open(results_html_path(a), encoding='utf-8').read()
+    assert 'Defense procurement is the lead idea' in html
+    assert 'However, analysts have flagged' not in html
+
+
+def test_run_falls_back_to_the_deterministic_synopsis_when_the_pass_fails(pipeline):
+    a, db, messages = pipeline
+    create = messages.create
+
+    def create_unless_synopsis(**kwargs):
+        if '"paragraphs"' in kwargs['messages'][0]['content']:
+            raise RuntimeError('model unavailable')
+        return create(**kwargs)
+
+    messages.create = create_unless_synopsis
+    results = a.run(hours_back=1)
+    assert results['synopsis'] is None
+    html = open(results_html_path(a), encoding='utf-8').read()
+    assert 'Where it goes wrong: crowded.' in html
+    assert 'However, analysts have flagged' not in html
+
+
+def test_run_survives_a_crash_in_the_synopsis_pass(pipeline, capsys):
+    a, db, messages = pipeline
+
+    def explode(narratives):
+        raise RuntimeError('unexpected')
+
+    a.ai_engine.write_synopsis = explode
+    results = a.run(hours_back=1)
+    assert len(results['narratives']) == 2 and results['synopsis'] is None
+    assert 'Synopsis pass crashed (RuntimeError: unexpected)' in capsys.readouterr().out
+    assert 'Where it goes wrong: crowded.' in open(results_html_path(a), encoding='utf-8').read()

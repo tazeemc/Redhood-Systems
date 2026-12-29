@@ -24,6 +24,7 @@
 ## Key Features
 
 - **AI Narrative Extraction:** Claude AI (Opus 4.8) processes 50+ feeds to identify top market themes
+- **Adversarial Stress Test and Synopsis:** a second pass argues the case against each narrative (bear case, disconfirming signals, conviction sizing); a third pass writes the report's opening synopsis about the lead idea as one continuous piece from its text and stress test, checked so it adds no figures or tickers of its own, with a deterministic version as the fallback
 - **Entropy Risk Scoring:** Quantifies market uncertainty (1-10 scale) using physics-inspired framework
 - **Thermodynamic Regime Detection (v2):** Temperature, fixed-level occupation entropy and a calibrated Boltzmann-departure statistic classify TRENDING / CHOPPY / CRISIS / TRANSITION; every run's state is persisted to `regime_history` (`redhood_regime_detector.py`)
 - **Historical Timeline:** Paginated memory of past runs, regimes, narratives and realised returns; feeds a HISTORICAL CONTEXT block into narrative extraction and renders `docs/timeline.html` (`redhood_timeline.py`)
@@ -37,7 +38,7 @@
 - **RedHood App:** one local application over the whole platform — live thermodynamic regime per symbol, a Kelly position sizer (univariate / multivariate / fractional, regime-scaled), the narrative blotter, and pipeline runs started from the browser, with the Terminal one key away (`redhood_app.py`, `kelly_sizer.py`, `assets/app/`)
 - **X/Twitter Archive:** the closed X record (2026-02 .. 2026-08) preserved in `twitter_archive` after Nitter's shutdown (`archive_twitter.py`)
 - **Trading System Analysis:** Thermodynamic position-sizing model via `run.ps1`
-- **Multi-Source Aggregation:** Substack RSS and public Telegram channels (via the `t.me/s/` web preview, no bot token required, paged back via `?before=` for high-volume channels — currently [@marketfeed](https://t.me/marketfeed), [@tradehaven](https://t.me/tradehaven), [@financefeeds](https://t.me/financefeeds), [@WatcherGuru](https://t.me/WatcherGuru), [@walterbloomberg](https://t.me/walterbloomberg), [@financialjuice](https://t.me/financialjuice) and [@ahboyashreads](https://t.me/ahboyashreads)). X/Twitter was dropped on 2026-11-01 when Nitter shut down; [@walterbloomberg](https://t.me/walterbloomberg) and [@financialjuice](https://t.me/financialjuice) are the Telegram mirrors of the X accounts that carried the most signal
+- **Multi-Source Aggregation:** Substack RSS and public Telegram channels (via the `t.me/s/` web preview, no bot token required, paged back via `?before=` for high-volume channels — currently [@marketfeed](https://t.me/marketfeed), [@tradehaven](https://t.me/tradehaven), [@financefeeds](https://t.me/financefeeds), [@WatcherGuru](https://t.me/WatcherGuru), [@walterbloomberg](https://t.me/walterbloomberg), [@financialjuice](https://t.me/financialjuice), [@ahboyashreads](https://t.me/ahboyashreads), [@marketsAlpha](https://t.me/marketsAlpha), [@fxstreetforex](https://t.me/fxstreetforex), [@wublockchainenglish](https://t.me/wublockchainenglish), [@cointelegraph](https://t.me/cointelegraph), [@OneCryptoFeed](https://t.me/OneCryptoFeed), [@finbold](https://t.me/finbold), [@CryptoNarratives1](https://t.me/CryptoNarratives1), [@cryptogoodreads](https://t.me/cryptogoodreads), [@ponzitrades](https://t.me/ponzitrades) and [@degentradinghouse](https://t.me/degentradinghouse); the list lives in `Config.TELEGRAM_CHANNELS`). X/Twitter was dropped on 2026-11-01 when Nitter shut down; [@walterbloomberg](https://t.me/walterbloomberg) and [@financialjuice](https://t.me/financialjuice) are the Telegram mirrors of the X accounts that carried the most signal
 
 ---
 
@@ -507,7 +508,7 @@ As a trader and market analyst, I was spending 3+ hours daily across Twitter, Su
 **AI & APIs:**
 - [Anthropic Claude API](https://docs.anthropic.com/)
 - [Nitter](https://nitter.net/) — Twitter RSS proxy, used until its 2026 shutdown
-- [Telegram web preview](https://t.me/s/marketfeed) — public channel scraping (no bot token required; also [@tradehaven](https://t.me/s/tradehaven), [@financefeeds](https://t.me/s/financefeeds), [@WatcherGuru](https://t.me/s/WatcherGuru) and [@ahboyashreads](https://t.me/s/ahboyashreads))
+- [Telegram web preview](https://t.me/s/marketfeed) — public channel scraping, no bot token required (every handle in `Config.TELEGRAM_CHANNELS` is read from its `https://t.me/s/<handle>` page; the current list is under Multi-Source Aggregation above)
 - [Yahoo Finance API](https://query1.finance.yahoo.com/) — market data for trading analysis (incl. `$BLSH` / Bullish)
 
 ---

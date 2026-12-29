@@ -13,9 +13,9 @@ watchlists/
 └── README.md            <- this file
 ```
 
-The two files shipped here are **seeded with the old default symbols**
-(NU + BTC + FAANG + WMT) so everything works immediately. Overwrite their
-contents with your real exports.
+The two files shipped here hold the maintainer's current watchlist, so
+everything works immediately. Overwrite their contents with your real
+exports.
 
 ## How the files are picked up
 
