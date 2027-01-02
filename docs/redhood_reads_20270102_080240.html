@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedHood Reads — 2027-01-02 08:02</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #C1121F; --red-dim: #8B0D16; --cream: #F5F0E8; --gold: #B8975A;
+    --dark: #0A0A0A; --charcoal: #111111; --mid: #1C1C1C;
+    --wire: rgba(255,255,255,0.06); --text-muted: rgba(245,240,232,0.45);
+    --purple: #7B4FD6; --pink: #E8517A; --tangerine: #F47B3A;
+  }
+  body { background: var(--dark); font-family: "IBM Plex Mono", monospace; color: var(--cream);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 32px 16px; overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.6; }
+  .card { position: relative; width: 100%; max-width: 900px; background: var(--charcoal);
+    border: 1px solid rgba(123,79,214,0.3); z-index: 1; overflow: hidden;
+    box-shadow: 0 0 40px rgba(123,79,214,0.06), 0 0 80px rgba(232,81,122,0.03); }
+  .card::before { content: ""; position: absolute; top: -60px; right: -60px; width: 200px;
+    height: 200px; background: linear-gradient(135deg, var(--purple), var(--pink));
+    transform: rotate(45deg); opacity: 0.1; }
+  .topbar { display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 28px; border-bottom: 1px solid rgba(123,79,214,0.15);
+    background: rgba(123,79,214,0.04); }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--pink);
+    animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(232,81,122,0.5); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 5px rgba(232,81,122,0); }
+  }
+  .topbar-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--pink); font-weight: 500; }
+  .topbar-date { font-size: 9px; letter-spacing: 0.1em; color: var(--text-muted); }
+  .ticker-wrap { overflow: hidden; border-bottom: 1px solid var(--wire);
+    background: var(--mid); padding: 7px 0; }
+  .ticker-inner { display: flex; gap: 0; width: max-content; animation: ticker 60s linear infinite; white-space: nowrap; }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .tick-item { display: inline-flex; align-items: center; gap: 6px; padding: 0 24px;
+    font-size: 9.5px; letter-spacing: 0.08em; border-right: 1px solid var(--wire); }
+  .tick-sym { color: var(--tangerine); font-weight: 500; }
+  .tick-val { color: var(--cream); }
+  .tick-chg { font-size: 8.5px; color: var(--text-muted); }
+  .up { color: #4CAF50; } .down { color: var(--red); }
+  .hero { padding: 44px 40px 36px; position: relative; border-bottom: 1px solid var(--wire); }
+  .issue-line { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .issue-num { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-muted); }
+  .issue-rule { flex: 1; height: 1px; background: linear-gradient(to right, var(--wire), transparent); }
+  .masthead { font-family: "Playfair Display", serif; font-weight: 900;
+    font-size: clamp(48px, 8vw, 80px); line-height: 0.9; letter-spacing: -0.02em;
+    color: var(--cream); margin-bottom: 6px; }
+  .masthead .red-accent { color: var(--red); font-style: italic; }
+  .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px;
+              font-family: "IBM Plex Mono", monospace; font-size: 9px; letter-spacing: 0.22em;
+              text-transform: uppercase; }
+  .site-nav a { color: var(--text-muted); text-decoration: none; border-bottom: 1px solid transparent;
+                padding-bottom: 2px; transition: color .15s, border-color .15s; }
+  .site-nav a:hover { color: var(--cream); border-bottom-color: var(--gold); }
+  .site-nav .site-nav-cta { color: var(--cream); border: 1px solid var(--red);
+                            padding: 4px 10px; border-radius: 2px; }
+  .site-nav .site-nav-cta:hover { background: var(--red); color: #fff; border-bottom-color: var(--red); }
+  .sub-masthead { font-family: "IBM Plex Mono", monospace; font-size: 9px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--tangerine); margin-bottom: 28px; }
+  .headline-block { max-width: 620px; }
+  .headline { font-family: "DM Serif Display", serif; font-size: clamp(18px, 3.2vw, 26px);
+    line-height: 1.3; color: var(--cream); margin-bottom: 14px; font-style: italic; }
+  .deck { font-size: 10.5px; line-height: 1.7; color: var(--text-muted);
+    letter-spacing: 0.03em; max-width: 540px; }
+  .corner-deco { position: absolute; top: 44px; right: 40px; text-align: right; }
+  .corner-deco .vol-label { font-size: 8px; letter-spacing: 0.2em; color: var(--text-muted);
+    text-transform: uppercase; }
+  .corner-deco .vol-num { font-family: "Playfair Display", serif; font-size: 52px;
+    font-weight: 900; color: rgba(123,79,214,0.15); line-height: 1; letter-spacing: -0.04em; }
+  .grid-section { display: grid; grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--wire); }
+  .grid-col { padding: 22px 24px; border-right: 1px solid var(--wire); position: relative; }
+  .grid-col:last-child { border-right: none; }
+  .col-tag { font-size: 7.5px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--pink); margin-bottom: 10px; font-weight: 500; }
+  .col-title { font-family: "Playfair Display", serif; font-size: 15px; font-weight: 700;
+    line-height: 1.25; margin-bottom: 10px; color: var(--cream); }
+  .col-body { font-size: 9.5px; line-height: 1.75; color: var(--text-muted); }
+  .sparkline { margin-top: 14px; height: 32px; display: flex; align-items: flex-end; gap: 2px; }
+  .bar { flex: 1; background: var(--wire); border-radius: 1px; }
+  .bar.hi { background: rgba(244,123,58,0.55); }
+  .bar.lo { background: rgba(193,18,31,0.5); }
+  .bar.mid-hi { background: rgba(232,81,122,0.45); }
+  .metrics-strip { display: grid; grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--wire); }
+  .metric { padding: 16px 20px; border-right: 1px solid var(--wire); position: relative; }
+  .metric:last-child { border-right: none; }
+  .metric-label { font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 5px; }
+  .metric-val { font-family: "Playfair Display", serif; font-size: 20px; font-weight: 700;
+    color: var(--cream); line-height: 1; margin-bottom: 3px; }
+  .metric-delta { font-size: 9px; letter-spacing: 0.05em; }
+  .metric-delta.up { color: #4CAF50; }
+  .metric-delta.dn { color: var(--red); }
+  .metric-delta.neutral { color: var(--tangerine); }
+  .thought-block { padding: 26px 40px; border-bottom: 1px solid var(--wire);
+    display: grid; grid-template-columns: 3px 1fr; gap: 22px; align-items: start; }
+  .thought-rule { background: linear-gradient(to bottom, var(--purple), var(--pink), transparent);
+    height: 100%; min-height: 60px; }
+  .thought-label { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 8px; font-weight: 500; }
+  .thought-q { font-family: "DM Serif Display", serif; font-size: 18px; font-style: italic;
+    line-height: 1.4; color: var(--cream); margin-bottom: 10px; }
+  .thought-body { font-size: 9.5px; line-height: 1.75; color: var(--text-muted); }
+  .links-section { padding: 22px 28px; border-bottom: 1px solid var(--wire); }
+  .links-header { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 14px; font-weight: 500; }
+  .links-table { border-collapse: collapse; width: 100%; font-size: 9px; }
+  .links-table th { color: rgba(245,240,232,0.3); text-align: left; padding: 5px 10px;
+    border-bottom: 1px solid var(--wire); letter-spacing: 0.1em; font-weight: 400; }
+  .links-table td { padding: 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: top; }
+  .ts { color: var(--text-muted); white-space: nowrap; width: 120px; }
+  .author { color: var(--tangerine); white-space: nowrap; width: 140px; }
+  .links-table a { color: var(--pink); text-decoration: none; word-break: break-all; }
+  .links-table a:hover { text-decoration: underline; color: var(--cream); }
+  .feed-num { color: var(--text-muted); width: 28px; text-align: right; padding-right: 14px; font-size: 8px; letter-spacing: 0.05em; }
+  .feed-link { color: var(--purple) !important; text-decoration: none !important; border-bottom: 1px solid rgba(123,79,214,0.4); }
+  .feed-link:hover { color: var(--cream) !important; }
+  tr:target { background: rgba(123,79,214,0.08); outline: 1px solid rgba(123,79,214,0.3); }
+  .embeds-section { padding: 22px 28px; border-bottom: 1px solid var(--wire); }
+  /* ---- SIGINT signal cards (tactical trade-reference look) ---- */
+  .tweet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+    gap: 14px; align-items: stretch; }
+  .tweet-embed { min-width: 0; display: flex; }
+  .tweet-embed:target .tw-card { outline: 1px solid rgba(184,151,90,0.55); outline-offset: 2px; }
+  .tw-card { position: relative; display: flex; flex-direction: column; width: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012));
+    border: 1px solid var(--wire); border-left: 2px solid var(--tangerine);
+    padding: 12px 14px; font-size: 10px; line-height: 1.65;
+    color: rgba(245,240,232,0.78); transition: border-color .15s, transform .15s; }
+  .tw-card::before, .tw-card::after { content: ""; position: absolute; width: 7px; height: 7px;
+    border-color: rgba(244,123,58,0.5); pointer-events: none; }
+  .tw-card::before { top: 4px; right: 4px; border-top: 1px solid; border-right: 1px solid; }
+  .tw-card::after  { bottom: 4px; left: 4px; border-bottom: 1px solid; border-left: 1px solid; }
+  .tw-card:hover { border-left-color: var(--cream); transform: translateY(-1px); }
+  .tw-card-cited { border-left: 2px solid var(--gold);
+    background: linear-gradient(180deg, rgba(184,151,90,0.10), rgba(184,151,90,0.02));
+    box-shadow: inset 0 0 0 1px rgba(184,151,90,0.15); }
+  .tw-card-cited::before, .tw-card-cited::after { border-color: rgba(184,151,90,0.7); }
+  .tw-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 8px; margin-bottom: 7px; }
+  .tw-handle { color: var(--tangerine); font-weight: 500; letter-spacing: 0.05em; }
+  .tw-meta { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tw-cited { font-size: 7px; letter-spacing: 0.18em; color: var(--gold); font-weight: 600;
+    border: 1px solid rgba(184,151,90,0.45); padding: 1px 5px; background: rgba(184,151,90,0.08); }
+  .tw-ts { color: var(--text-muted); font-size: 8px; letter-spacing: 0.04em; }
+  .tw-body { color: rgba(245,240,232,0.82); flex: 1; overflow-wrap: anywhere; }
+  .tw-link { display: inline-block; margin-top: 10px; font-size: 8px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--pink); text-decoration: none;
+    border-top: 1px solid var(--wire); padding-top: 7px; }
+  .tw-link:hover { color: var(--cream); }
+  .footer { display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px; background: rgba(193,18,31,0.04); }
+  .footer-left { font-size: 8.5px; color: var(--text-muted); letter-spacing: 0.1em; }
+  .footer-left span { color: var(--pink); }
+  .footer-right { display: flex; align-items: center; gap: 18px; }
+  .footer-tag { font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text-muted); padding: 4px 10px; border: 1px solid var(--wire); }
+  .footer-tag.active { border-color: rgba(123,79,214,0.5); color: var(--purple); }
+  .scanline { position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px); pointer-events: none; }
+  .bear-label { font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--pink); margin-top: 14px; margin-bottom: 5px; font-weight: 500; }
+  .bear-body { font-size: 9px; line-height: 1.7; color: rgba(245,240,232,0.38); }
+  .conviction-tag { margin-top: 7px; font-size: 8.5px; letter-spacing: 0.08em;
+    color: var(--tangerine); font-weight: 500; }
+  .thought-bear-label { font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--pink); margin-top: 16px; margin-bottom: 6px; font-weight: 500; }
+  .thought-bear { font-size: 9.5px; line-height: 1.75; color: var(--text-muted); }
+  .thought-conviction { margin-top: 8px; font-size: 9px; letter-spacing: 0.08em;
+    color: var(--tangerine); font-weight: 500; }
+  .synopsis-section { padding: 28px 40px; border-bottom: 1px solid var(--wire);
+    background: rgba(123,79,214,0.03); }
+  .synopsis-label { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 6px; font-weight: 500; }
+  .synopsis-byline { font-size: 8px; color: var(--text-muted); letter-spacing: 0.08em;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--wire); }
+  .synopsis-body { column-count: 2; column-gap: 36px; }
+  .synopsis-para { font-size: 10px; line-height: 1.8; color: var(--cream);
+    margin-bottom: 14px; letter-spacing: 0.02em; text-align: justify; }
+  .synopsis-para:first-child::first-letter { font-family: "Playfair Display", serif;
+    font-size: 2.8em; font-weight: 900; float: left; line-height: 0.8;
+    margin: 4px 8px 0 0; color: var(--purple); }
+  @media (max-width: 600px) { .synopsis-body { column-count: 1; } }
+  .trading-section { padding: 22px 28px; border-bottom: 1px solid var(--wire); }
+  .trading-label { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--tangerine); margin-bottom: 14px; font-weight: 500; }
+  .trading-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+  .tc-card { flex: 1; min-width: 180px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--wire); padding: 14px 16px; }
+  .tc-header { display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; }
+  .tc-sym { font-family: "Playfair Display", serif; font-size: 18px; font-weight: 700;
+    color: var(--cream); }
+  .tc-rec { font-size: 8px; letter-spacing: 0.2em; font-weight: 600;
+    padding: 3px 8px; border: 1px solid; }
+  .rec-in  { color: #4CAF50; border-color: rgba(76,175,80,0.4); background: rgba(76,175,80,0.07); }
+  .rec-out { color: var(--red); border-color: rgba(193,18,31,0.4); background: rgba(193,18,31,0.07); }
+  .rec-neutral { color: var(--tangerine); border-color: rgba(244,123,58,0.4); background: rgba(244,123,58,0.07); }
+  .tc-price { font-size: 15px; font-weight: 500; color: var(--cream);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .tc-trend { font-size: 9px; letter-spacing: 0.05em; }
+  .tc-row { display: flex; justify-content: space-between; align-items: baseline;
+    padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .tc-lbl { font-size: 8px; letter-spacing: 0.1em; color: var(--text-muted); }
+  .tc-val { font-size: 8.5px; color: var(--cream); text-align: right; }
+  .tc-badge { font-size: 7px; letter-spacing: 0.12em; color: var(--tangerine);
+    border: 1px solid rgba(244,123,58,0.35); padding: 1px 4px; margin-left: 4px; }
+  .tc-ts { font-size: 7px; color: var(--text-muted); margin-top: 8px;
+    letter-spacing: 0.05em; text-align: right; }
+  .regime-panel { padding: 22px 28px; border-bottom: 1px solid var(--wire);
+    background: rgba(0,229,160,0.015); }
+  .regime-panel-label { font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: #00e5a0; margin-bottom: 12px; font-weight: 500; }
+  .regime-badge-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+    flex-wrap: wrap; }
+  .regime-badge { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.2em; padding: 5px 14px; border: 1px solid; }
+  .regime-desc { font-size: 9px; color: var(--text-muted); letter-spacing: 0.08em; }
+  .regime-warn { font-size: 8px; color: #ff9a3c; letter-spacing: 0.1em;
+    border: 1px solid rgba(255,154,60,0.4); padding: 3px 8px; background: rgba(255,154,60,0.07); }
+  .regime-metrics { display: flex; gap: 0; border: 1px solid var(--wire); }
+  .rm { flex: 1; padding: 10px 14px; border-right: 1px solid var(--wire); }
+  .rm:last-child { border-right: none; }
+  .rm-lbl { font-size: 7.5px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 5px; }
+  .rm-val { font-family: "Playfair Display", serif; font-size: 18px; font-weight: 700;
+    color: var(--cream); line-height: 1; margin-bottom: 3px; }
+  .rm-sub { font-size: 7.5px; color: var(--text-muted); letter-spacing: 0.05em; }
+  /* ---- Tactical framing: reticle corners + classification banner ---- */
+  .reticle { position: absolute; width: 16px; height: 16px; z-index: 3; pointer-events: none;
+    border-color: rgba(244,123,58,0.55); }
+  .reticle.tl { top: 6px; left: 6px; border-top: 1px solid; border-left: 1px solid; }
+  .reticle.tr { top: 6px; right: 6px; border-top: 1px solid; border-right: 1px solid; }
+  .reticle.bl { bottom: 6px; left: 6px; border-bottom: 1px solid; border-left: 1px solid; }
+  .reticle.br { bottom: 6px; right: 6px; border-bottom: 1px solid; border-right: 1px solid; }
+  .classbar { display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 28px; background: repeating-linear-gradient(45deg,
+      rgba(193,18,31,0.12) 0 10px, rgba(193,18,31,0.04) 10px 20px);
+    border-bottom: 1px solid rgba(193,18,31,0.25);
+    font-size: 7.5px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); }
+  .classbar .cb-mid { color: rgba(245,240,232,0.55); letter-spacing: 0.2em; }
+  @media (max-width: 600px) { .classbar .cb-mid { display: none; } }
+  .posture-pill { font-size: 7.5px; letter-spacing: 0.18em; font-weight: 600;
+    padding: 2px 8px; border: 1px solid; margin-left: 6px; }
+  #dataAge { color: var(--tangerine); }
+  /* ---- collapsible sections (native <details>) ---- */
+  details.sec { padding: 0; border-bottom: 1px solid var(--wire); }
+  details.sec > summary { list-style: none; cursor: pointer; display: flex;
+    align-items: center; justify-content: space-between; gap: 12px; padding: 18px 28px 0; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  .sec-summary .links-header { margin-bottom: 0; }
+  .sec-chevron { color: var(--text-muted); font-size: 10px; transition: transform .2s; }
+  details.sec[open] > summary .sec-chevron { transform: rotate(180deg); }
+  details.sec > .tweet-grid, details.sec > .cmdbar { margin: 14px 28px 22px; }
+  details.sec > table.links-table { margin: 8px 28px 20px; width: calc(100% - 56px); }
+  /* ---- command bar (signal filter HUD) ---- */
+  .cmdbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 12px; border: 1px solid var(--wire); background: rgba(255,255,255,0.02); }
+  .cmd-input { flex: 1; min-width: 150px; background: rgba(0,0,0,0.3); border: 1px solid var(--wire);
+    color: var(--cream); font-family: "IBM Plex Mono", monospace; font-size: 9px;
+    letter-spacing: 0.1em; padding: 6px 9px; }
+  .cmd-input::placeholder { color: var(--text-muted); letter-spacing: 0.18em; }
+  .cmd-input:focus { outline: none; border-color: rgba(244,123,58,0.6); }
+  .cmd-btn, .cmd-select { background: rgba(0,0,0,0.3); border: 1px solid var(--wire);
+    color: var(--text-muted); font-family: "IBM Plex Mono", monospace; font-size: 8px;
+    letter-spacing: 0.16em; text-transform: uppercase; padding: 6px 10px; cursor: pointer; }
+  .cmd-btn:hover, .cmd-select:hover { color: var(--cream); border-color: rgba(244,123,58,0.5); }
+  .cmd-btn.on { color: var(--gold); border-color: rgba(184,151,90,0.6); background: rgba(184,151,90,0.1); }
+  .cmd-count { font-size: 8px; letter-spacing: 0.12em; color: var(--text-muted); margin-left: auto; }
+  .cmd-link { text-decoration: none; }
+  .seen-tag { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #a78bfa; margin: 2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="scanline"></div>
+  <div class="reticle tl"></div><div class="reticle tr"></div>
+  <div class="reticle bl"></div><div class="reticle br"></div>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="pulse"></div>
+      <span class="topbar-label">RedHood Reads &middot; Live Edition</span>
+      <span class="posture-pill" style="color:#ff4060;border-color:#ff406055;background:#ff406014">POSTURE&nbsp;&middot;&nbsp;WEAPONS HOLD</span>
+    </div>
+    <span class="topbar-date">Saturday, 02 January 2027 &nbsp;|&nbsp; Week 53 &middot; <span id="dataAge" data-runts="2027-01-02T08:02:40">live</span></span>
+  </div>
+
+  <div class="classbar">
+    <span>// SIGNAL INTELLIGENCE</span>
+    <span class="cb-mid">TRADE REFERENCE &middot; HANDLE WITH DISCRETION</span>
+    <span>NOT FINANCIAL ADVICE //</span>
+  </div>
+
+  <div class="ticker-wrap"><div class="ticker-inner">
+    <span class="tick-item"><span class="tick-sym">BTC/USD</span><span class="tick-val down">$46,969</span><span class="tick-chg down">-0.79%</span></span>
+    <span class="tick-item"><span class="tick-sym">$BLSH</span><span class="tick-val up">$23.86</span><span class="tick-chg up">+3.33%</span></span>
+    <span class="tick-item"><span class="tick-sym">$NVDA</span><span class="tick-val down">$134.85</span><span class="tick-chg down">-1.33%</span></span>
+    <span class="tick-item"><span class="tick-sym">$AVGO</span><span class="tick-val down">$386.85</span><span class="tick-chg down">-1.74%</span></span>
+    <span class="tick-item"><span class="tick-sym">$MU</span><span class="tick-val down">$680.03</span><span class="tick-chg down">-2.61%</span></span>
+    <span class="tick-item"><span class="tick-sym">S&P 500</span><span class="tick-val down">7,266</span><span class="tick-chg down">-0.90%</span></span>
+    <span class="tick-item"><span class="tick-sym">WTI</span><span class="tick-val up">$80.64</span><span class="tick-chg up">+0.94%</span></span>
+    <span class="tick-item"><span class="tick-sym">GOLD</span><span class="tick-val down">$3,589</span><span class="tick-chg down">-0.39%</span></span>
+    <span class="tick-item"><span class="tick-sym">VIX</span><span class="tick-val up">17.69</span><span class="tick-chg up">+5.17%</span></span>
+    <span class="tick-item"><span class="tick-sym">10YR UST</span><span class="tick-val up">5.200</span><span class="tick-chg up">+2.85%</span></span>
+    <span class="tick-item"><span class="tick-sym">USD/CAD</span><span class="tick-val up">1.4464</span><span class="tick-chg up">+0.28%</span></span>
+    <span class="tick-item"><span class="tick-sym">BTC/USD</span><span class="tick-val down">$46,969</span><span class="tick-chg down">-0.79%</span></span>
+    <span class="tick-item"><span class="tick-sym">$BLSH</span><span class="tick-val up">$23.86</span><span class="tick-chg up">+3.33%</span></span>
+    <span class="tick-item"><span class="tick-sym">$NVDA</span><span class="tick-val down">$134.85</span><span class="tick-chg down">-1.33%</span></span>
+    <span class="tick-item"><span class="tick-sym">$AVGO</span><span class="tick-val down">$386.85</span><span class="tick-chg down">-1.74%</span></span>
+    <span class="tick-item"><span class="tick-sym">$MU</span><span class="tick-val down">$680.03</span><span class="tick-chg down">-2.61%</span></span>
+    <span class="tick-item"><span class="tick-sym">S&P 500</span><span class="tick-val down">7,266</span><span class="tick-chg down">-0.90%</span></span>
+    <span class="tick-item"><span class="tick-sym">WTI</span><span class="tick-val up">$80.64</span><span class="tick-chg up">+0.94%</span></span>
+    <span class="tick-item"><span class="tick-sym">GOLD</span><span class="tick-val down">$3,589</span><span class="tick-chg down">-0.39%</span></span>
+    <span class="tick-item"><span class="tick-sym">VIX</span><span class="tick-val up">17.69</span><span class="tick-chg up">+5.17%</span></span>
+    <span class="tick-item"><span class="tick-sym">10YR UST</span><span class="tick-val up">5.200</span><span class="tick-chg up">+2.85%</span></span>
+    <span class="tick-item"><span class="tick-sym">USD/CAD</span><span class="tick-val up">1.4464</span><span class="tick-chg up">+0.28%</span></span>
+  </div></div>
+
+  <div class="hero">
+    <div class="issue-line">
+      <span class="issue-num">Run &middot; 24.0h window &middot; 2027-01-02 08:02</span>
+      <div class="issue-rule"></div>
+    </div>
+    <div class="masthead">Red<span class="red-accent">Hood</span><br>Reads</div>
+    <div class="sub-masthead">Markets &middot; Macro &middot; Intelligence</div>
+    <div class="site-nav">
+      <a class="site-nav-cta" href="terminal.html">&#9632; OPEN THE TERMINAL</a>
+      <a href="timeline.html">TIMELINE</a>
+      <a href="cards.html">SIGNAL HISTORY</a>
+    </div>
+    <div class="headline-block">
+      <div class="headline">US-Iran War Reignites Oil Spike</div>
+      <div class="deck">Fresh US/Israel strikes on Iran, reported killing of Supreme Leader Khamenei (unconfirmed, conflicting Guardian vs Israeli media), Hormuz logistics suspended, and USOIL +13% in thin weekend trading. This theme has appeared 4x+ in history wi…</div>
+    </div>
+    <div class="corner-deco">
+      <div class="vol-label">Day</div>
+      <div class="vol-num">02</div>
+    </div>
+  </div>
+
+  <div class="metrics-strip"><div class="metric"><div class="metric-label">Feeds Collected</div><div class="metric-val">760</div><div class="metric-delta neutral">24.0h window</div></div>
+<div class="metric"><div class="metric-label">US-Iran War Reignites Oil …</div><div class="metric-val" style="color:#C1121F">9/10</div><div class="metric-delta dn">HIGH entropy</div></div>
+<div class="metric"><div class="metric-label">Crypto Deleveraging on Geo…</div><div class="metric-val" style="color:#C1121F">8/10</div><div class="metric-delta dn">HIGH entropy</div></div>
+<div class="metric"><div class="metric-label">Equity Risk-Off Into Jobs …</div><div class="metric-val" style="color:#C1121F">8/10</div><div class="metric-delta dn">HIGH entropy</div></div>
+<div class="metric"><div class="metric-label">AI Capex Durability and Se…</div><div class="metric-val" style="color:#B8975A">7/10</div><div class="metric-delta neutral">MEDIUM entropy</div></div>
+<div class="metric"><div class="metric-label">Taiwan Strait Strategic Ri…</div><div class="metric-val" style="color:#B8975A">6/10</div><div class="metric-delta neutral">MEDIUM entropy</div></div>
+<div class="metric"><div class="metric-label">Narratives</div><div class="metric-val">5</div><div class="metric-delta neutral">Extracted</div></div></div>
+
+  
+<section class="rh-term" aria-label="RedHood Terminal preview">
+  <style>
+  .rh-term { --rh-ink:#F5F0E8; --rh-mut:rgba(245,240,232,0.45); --rh-wire:rgba(255,255,255,0.09);
+    --rh-red:#C1121F; --rh-gold:#B8975A; --rh-bg:#0C0C0C; --rh-panel:#131313;
+    font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace; color:var(--rh-ink);
+    background:var(--rh-bg); border:1px solid var(--rh-wire); border-radius:3px;
+    margin:28px 0; overflow:hidden; font-variant-numeric:tabular-nums; }
+  .rh-term * { box-sizing:border-box; }
+  .rh-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:7px 12px; background:linear-gradient(180deg,#171717,var(--rh-panel));
+    border-bottom:1px solid var(--rh-wire); }
+  .rh-hood { width:10px; height:10px; background:var(--rh-red); flex:none;
+    clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); }
+  .rh-name { font-size:11px; font-weight:700; letter-spacing:0.16em; }
+  .rh-name em { font-style:normal; color:var(--rh-red); }
+  .rh-tag { font-size:8.5px; letter-spacing:0.22em; color:var(--rh-mut); }
+  .rh-chip { display:flex; align-items:center; gap:6px; margin-left:auto;
+    border:1px solid var(--rh-wire); padding:2px 8px; font-size:9px; letter-spacing:0.08em; }
+  .rh-dot { width:6px; height:6px; border-radius:50%; background:#C1121F; flex:none; }
+  .rh-strip { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+    padding:5px 12px; font-size:8.5px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--rh-gold); border-bottom:1px solid var(--rh-wire); }
+  .rh-strip .rh-dim { color:var(--rh-mut); letter-spacing:0.06em; text-transform:none;
+    font-size:9px; margin-left:auto; }
+  .rh-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr));
+    gap:1px; background:var(--rh-wire); }
+  .rh-tile { display:block; padding:7px 10px 6px; background:var(--rh-panel);
+    text-decoration:none; color:inherit; transition:background .15s; }
+  .rh-tile:hover { background:#1B1B1B; }
+  .rh-sym { display:block; font-size:10px; font-weight:600; letter-spacing:0.06em;
+    color:var(--rh-gold); margin-bottom:2px; }
+  .rh-spark { display:block; width:100%; height:26px; margin:1px 0 3px; }
+  .rh-px { font-size:13px; font-weight:600; margin-right:6px; }
+  .rh-chg { font-size:10px; }
+  .rh-term .up { color:#2AA198; } .rh-term .dn { color:#D83A3A; }
+  .rh-term .flat { color:var(--rh-mut); }
+  .rh-body { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:0;
+    border-top:1px solid var(--rh-wire); }
+  @media (max-width:640px) { .rh-body { grid-template-columns:minmax(0,1fr); } }
+  .rh-col { padding:9px 12px; min-width:0; }
+  .rh-col + .rh-col { border-left:1px solid var(--rh-wire); }
+  @media (max-width:640px) { .rh-col + .rh-col { border-left:0; border-top:1px solid var(--rh-wire); } }
+  .rh-h { font-size:8.5px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--rh-mut); margin:0 0 6px; }
+  .rh-term ul { list-style:none; margin:0; padding:0; }
+  .rh-term li { display:flex; align-items:baseline; gap:7px; padding:2px 0;
+    border-bottom:1px solid rgba(255,255,255,0.045); font-size:10.5px; }
+  .rh-term li:last-child { border-bottom:0; }
+  .rh-grade { flex:none; width:17px; text-align:center; font-size:9px; font-weight:700;
+    color:#0C0C0C; background:var(--rh-gold); border-radius:2px; }
+  .rh-g-A,.rh-g-A- { background:#F0D9A8; } .rh-g-B { background:#D9B870; }
+  .rh-g-C { background:#B8975A; } .rh-g-D { background:#8E7342; }
+  .rh-g-na { background:rgba(255,255,255,0.14); color:var(--rh-ink); }
+  .rh-nt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rh-nm { margin-left:auto; color:var(--rh-mut); font-size:9px; flex:none; }
+  .rh-kv { font-size:10px; color:var(--rh-mut); line-height:1.7; }
+  .rh-kv b { color:var(--rh-ink); font-weight:600; }
+  .rh-foot { display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:9px 12px; border-top:1px solid var(--rh-wire); background:var(--rh-panel); }
+  .rh-cta { display:inline-flex; align-items:center; gap:7px; background:var(--rh-red);
+    color:#fff; text-decoration:none; font-size:10px; font-weight:700; letter-spacing:0.14em;
+    padding:7px 14px; border-radius:2px; transition:filter .15s; }
+  .rh-cta:hover { filter:brightness(1.18); }
+  .rh-ghost { background:none; border:1px solid var(--rh-wire); color:var(--rh-mut);
+    font:inherit; font-size:9.5px; letter-spacing:0.1em; padding:6px 11px; border-radius:2px;
+    cursor:pointer; }
+  .rh-ghost:hover { color:var(--rh-ink); border-color:var(--rh-gold); }
+  .rh-note { font-size:9px; color:var(--rh-mut); margin-left:auto; }
+  .rh-frame { width:100%; height:78vh; min-height:460px; border:0;
+    border-top:1px solid var(--rh-wire); display:block; background:var(--rh-bg); }
+  </style>
+
+  <div class="rh-bar">
+    <span class="rh-hood"></span>
+    <span class="rh-name">RED<em>HOOD</em></span>
+    <span class="rh-tag">TERMINAL</span>
+    <span class="rh-chip"><span class="rh-dot"></span>CRISIS
+      &middot; T +20.2% &middot; x0.00
+      </span>
+  </div>
+
+  <div class="rh-strip">
+    <span>Watchlist</span>
+    <span class="rh-dim">sparkline = last 60 sessions &middot; price &amp; change = latest close</span>
+  </div>
+  <div class="rh-grid"><a class="rh-tile" href="terminal.html" title="Open NVDA in the terminal"><span class="rh-sym">NVDA</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,2.0 L1.8,2.3 L3.7,3.6 L5.5,3.8 L7.3,4.4 L9.2,4.0 L11.0,5.3 L12.8,6.0 L14.6,6.6 L16.5,6.1 L18.3,6.2 L20.1,5.2 L22.0,7.0 L23.8,7.2 L25.6,6.3 L27.5,5.9 L29.3,6.4 L31.1,6.7 L32.9,8.3 L34.8,8.8 L36.6,8.0 L38.4,9.2 L40.3,12.6 L42.1,11.6 L43.9,13.1 L45.8,14.9 L47.6,14.0 L49.4,15.4 L51.3,16.0 L53.1,17.2 L54.9,17.4 L56.7,18.2 L58.6,19.1 L60.4,22.8 L62.2,15.6 L64.1,17.4 L65.9,18.5 L67.7,18.3 L69.6,17.9 L71.4,17.1 L73.2,18.0 L75.1,18.3 L76.9,20.4 L78.7,21.9 L80.5,22.0 L82.4,21.5 L84.2,22.8 L86.0,22.5 L87.9,23.2 L89.7,24.0 L91.5,23.3 L93.4,20.6 L95.2,20.0 L97.0,19.9 L98.8,21.1 L100.7,20.0 L102.5,19.9 L104.3,19.9 L106.2,20.2 L108.0,20.8 L108.0,26.0 L0,26.0 Z" fill="#D83A3A" opacity="0.13"/><path d="M0.0,2.0 L1.8,2.3 L3.7,3.6 L5.5,3.8 L7.3,4.4 L9.2,4.0 L11.0,5.3 L12.8,6.0 L14.6,6.6 L16.5,6.1 L18.3,6.2 L20.1,5.2 L22.0,7.0 L23.8,7.2 L25.6,6.3 L27.5,5.9 L29.3,6.4 L31.1,6.7 L32.9,8.3 L34.8,8.8 L36.6,8.0 L38.4,9.2 L40.3,12.6 L42.1,11.6 L43.9,13.1 L45.8,14.9 L47.6,14.0 L49.4,15.4 L51.3,16.0 L53.1,17.2 L54.9,17.4 L56.7,18.2 L58.6,19.1 L60.4,22.8 L62.2,15.6 L64.1,17.4 L65.9,18.5 L67.7,18.3 L69.6,17.9 L71.4,17.1 L73.2,18.0 L75.1,18.3 L76.9,20.4 L78.7,21.9 L80.5,22.0 L82.4,21.5 L84.2,22.8 L86.0,22.5 L87.9,23.2 L89.7,24.0 L91.5,23.3 L93.4,20.6 L95.2,20.0 L97.0,19.9 L98.8,21.1 L100.7,20.0 L102.5,19.9 L104.3,19.9 L106.2,20.2 L108.0,20.8" fill="none" stroke="#D83A3A" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">136.67</span><span class="rh-chg dn">&#9660; -2.46%</span></a><a class="rh-tile" href="terminal.html" title="Open GOOGL in the terminal"><span class="rh-sym">GOOGL</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,3.5 L1.8,2.8 L3.7,3.3 L5.5,2.5 L7.3,2.3 L9.2,2.0 L11.0,3.5 L12.8,3.1 L14.6,5.2 L16.5,4.3 L18.3,5.3 L20.1,6.6 L22.0,9.1 L23.8,10.1 L25.6,10.9 L27.5,10.0 L29.3,9.0 L31.1,18.9 L32.9,19.8 L34.8,20.0 L36.6,19.8 L38.4,17.6 L40.3,19.2 L42.1,18.6 L43.9,17.8 L45.8,18.0 L47.6,16.6 L49.4,15.3 L51.3,16.0 L53.1,18.9 L54.9,19.7 L56.7,19.2 L58.6,21.6 L60.4,23.3 L62.2,19.3 L64.1,20.0 L65.9,21.5 L67.7,21.0 L69.6,16.1 L71.4,15.0 L73.2,17.0 L75.1,17.0 L76.9,18.5 L78.7,17.9 L80.5,18.7 L82.4,19.2 L84.2,21.7 L86.0,22.5 L87.9,23.0 L89.7,24.0 L91.5,23.2 L93.4,19.8 L95.2,19.2 L97.0,17.3 L98.8,17.4 L100.7,17.5 L102.5,16.7 L104.3,17.3 L106.2,18.5 L108.0,19.3 L108.0,26.0 L0,26.0 Z" fill="#D83A3A" opacity="0.13"/><path d="M0.0,3.5 L1.8,2.8 L3.7,3.3 L5.5,2.5 L7.3,2.3 L9.2,2.0 L11.0,3.5 L12.8,3.1 L14.6,5.2 L16.5,4.3 L18.3,5.3 L20.1,6.6 L22.0,9.1 L23.8,10.1 L25.6,10.9 L27.5,10.0 L29.3,9.0 L31.1,18.9 L32.9,19.8 L34.8,20.0 L36.6,19.8 L38.4,17.6 L40.3,19.2 L42.1,18.6 L43.9,17.8 L45.8,18.0 L47.6,16.6 L49.4,15.3 L51.3,16.0 L53.1,18.9 L54.9,19.7 L56.7,19.2 L58.6,21.6 L60.4,23.3 L62.2,19.3 L64.1,20.0 L65.9,21.5 L67.7,21.0 L69.6,16.1 L71.4,15.0 L73.2,17.0 L75.1,17.0 L76.9,18.5 L78.7,17.9 L80.5,18.7 L82.4,19.2 L84.2,21.7 L86.0,22.5 L87.9,23.0 L89.7,24.0 L91.5,23.2 L93.4,19.8 L95.2,19.2 L97.0,17.3 L98.8,17.4 L100.7,17.5 L102.5,16.7 L104.3,17.3 L106.2,18.5 L108.0,19.3" fill="none" stroke="#D83A3A" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">282.05</span><span class="rh-chg dn">&#9660; -1.23%</span></a><a class="rh-tile" href="terminal.html" title="Open META in the terminal"><span class="rh-sym">META</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,5.8 L1.8,4.2 L3.7,4.6 L5.5,6.5 L7.3,6.5 L9.2,6.8 L11.0,4.1 L12.8,2.0 L14.6,4.7 L16.5,4.8 L18.3,7.8 L20.1,8.2 L22.0,9.4 L23.8,9.1 L25.6,14.4 L27.5,15.1 L29.3,16.4 L31.1,17.5 L32.9,18.4 L34.8,17.1 L36.6,18.1 L38.4,19.0 L40.3,17.4 L42.1,16.5 L43.9,19.2 L45.8,18.6 L47.6,15.2 L49.4,15.2 L51.3,16.6 L53.1,17.2 L54.9,15.2 L56.7,16.8 L58.6,17.7 L60.4,17.9 L62.2,20.1 L64.1,24.0 L65.9,20.0 L67.7,20.8 L69.6,18.6 L71.4,16.6 L73.2,16.1 L75.1,14.5 L76.9,14.7 L78.7,16.7 L80.5,16.9 L82.4,14.2 L84.2,13.1 L86.0,14.1 L87.9,14.3 L89.7,10.2 L91.5,13.3 L93.4,13.4 L95.2,11.2 L97.0,8.4 L98.8,7.5 L100.7,6.4 L102.5,5.3 L104.3,5.5 L106.2,4.8 L108.0,5.6 L108.0,26.0 L0,26.0 Z" fill="#2AA198" opacity="0.13"/><path d="M0.0,5.8 L1.8,4.2 L3.7,4.6 L5.5,6.5 L7.3,6.5 L9.2,6.8 L11.0,4.1 L12.8,2.0 L14.6,4.7 L16.5,4.8 L18.3,7.8 L20.1,8.2 L22.0,9.4 L23.8,9.1 L25.6,14.4 L27.5,15.1 L29.3,16.4 L31.1,17.5 L32.9,18.4 L34.8,17.1 L36.6,18.1 L38.4,19.0 L40.3,17.4 L42.1,16.5 L43.9,19.2 L45.8,18.6 L47.6,15.2 L49.4,15.2 L51.3,16.6 L53.1,17.2 L54.9,15.2 L56.7,16.8 L58.6,17.7 L60.4,17.9 L62.2,20.1 L64.1,24.0 L65.9,20.0 L67.7,20.8 L69.6,18.6 L71.4,16.6 L73.2,16.1 L75.1,14.5 L76.9,14.7 L78.7,16.7 L80.5,16.9 L82.4,14.2 L84.2,13.1 L86.0,14.1 L87.9,14.3 L89.7,10.2 L91.5,13.3 L93.4,13.4 L95.2,11.2 L97.0,8.4 L98.8,7.5 L100.7,6.4 L102.5,5.3 L104.3,5.5 L106.2,4.8 L108.0,5.6" fill="none" stroke="#2AA198" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">729.11</span><span class="rh-chg dn">&#9660; -1.06%</span></a><a class="rh-tile" href="terminal.html" title="Open AVGO in the terminal"><span class="rh-sym">AVGO</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,11.6 L1.8,10.1 L3.7,7.5 L5.5,7.4 L7.3,10.6 L9.2,10.3 L11.0,11.7 L12.8,11.1 L14.6,13.3 L16.5,13.7 L18.3,16.7 L20.1,15.6 L22.0,15.6 L23.8,15.0 L25.6,17.8 L27.5,18.1 L29.3,16.6 L31.1,14.1 L32.9,12.2 L34.8,13.6 L36.6,17.2 L38.4,18.0 L40.3,16.1 L42.1,17.4 L43.9,24.0 L45.8,23.6 L47.6,18.5 L49.4,16.1 L51.3,13.5 L53.1,9.8 L54.9,13.2 L56.7,15.8 L58.6,14.2 L60.4,11.8 L62.2,13.2 L64.1,21.5 L65.9,19.7 L67.7,22.1 L69.6,22.2 L71.4,19.9 L73.2,17.6 L75.1,14.2 L76.9,14.5 L78.7,13.7 L80.5,19.0 L82.4,20.3 L84.2,20.0 L86.0,19.1 L87.9,17.9 L89.7,12.4 L91.5,12.9 L93.4,12.6 L95.2,10.5 L97.0,4.9 L98.8,4.6 L100.7,2.8 L102.5,5.0 L104.3,2.9 L106.2,3.1 L108.0,2.0 L108.0,26.0 L0,26.0 Z" fill="#2AA198" opacity="0.13"/><path d="M0.0,11.6 L1.8,10.1 L3.7,7.5 L5.5,7.4 L7.3,10.6 L9.2,10.3 L11.0,11.7 L12.8,11.1 L14.6,13.3 L16.5,13.7 L18.3,16.7 L20.1,15.6 L22.0,15.6 L23.8,15.0 L25.6,17.8 L27.5,18.1 L29.3,16.6 L31.1,14.1 L32.9,12.2 L34.8,13.6 L36.6,17.2 L38.4,18.0 L40.3,16.1 L42.1,17.4 L43.9,24.0 L45.8,23.6 L47.6,18.5 L49.4,16.1 L51.3,13.5 L53.1,9.8 L54.9,13.2 L56.7,15.8 L58.6,14.2 L60.4,11.8 L62.2,13.2 L64.1,21.5 L65.9,19.7 L67.7,22.1 L69.6,22.2 L71.4,19.9 L73.2,17.6 L75.1,14.2 L76.9,14.5 L78.7,13.7 L80.5,19.0 L82.4,20.3 L84.2,20.0 L86.0,19.1 L87.9,17.9 L89.7,12.4 L91.5,12.9 L93.4,12.6 L95.2,10.5 L97.0,4.9 L98.8,4.6 L100.7,2.8 L102.5,5.0 L104.3,2.9 L106.2,3.1 L108.0,2.0" fill="none" stroke="#2AA198" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">404.12</span><span class="rh-chg up">&#9650; +1.44%</span></a><a class="rh-tile" href="terminal.html" title="Open MU in the terminal"><span class="rh-sym">MU</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,2.6 L1.8,3.1 L3.7,3.9 L5.5,2.0 L7.3,4.3 L9.2,4.6 L11.0,6.4 L12.8,8.0 L14.6,9.8 L16.5,9.0 L18.3,11.3 L20.1,10.2 L22.0,10.6 L23.8,9.8 L25.6,12.3 L27.5,11.4 L29.3,10.2 L31.1,9.1 L32.9,6.7 L34.8,8.9 L36.6,11.1 L38.4,13.3 L40.3,12.4 L42.1,15.1 L43.9,21.2 L45.8,19.7 L47.6,17.8 L49.4,18.2 L51.3,14.3 L53.1,14.9 L54.9,15.8 L56.7,18.4 L58.6,18.7 L60.4,19.1 L62.2,19.7 L64.1,24.0 L65.9,19.0 L67.7,22.4 L69.6,23.7 L71.4,21.7 L73.2,19.7 L75.1,17.9 L76.9,18.4 L78.7,16.6 L80.5,18.1 L82.4,20.3 L84.2,20.9 L86.0,17.6 L87.9,18.9 L89.7,16.8 L91.5,17.5 L93.4,17.4 L95.2,14.8 L97.0,12.2 L98.8,14.6 L100.7,14.8 L102.5,16.0 L104.3,16.1 L106.2,16.6 L108.0,17.2 L108.0,26.0 L0,26.0 Z" fill="#D83A3A" opacity="0.13"/><path d="M0.0,2.6 L1.8,3.1 L3.7,3.9 L5.5,2.0 L7.3,4.3 L9.2,4.6 L11.0,6.4 L12.8,8.0 L14.6,9.8 L16.5,9.0 L18.3,11.3 L20.1,10.2 L22.0,10.6 L23.8,9.8 L25.6,12.3 L27.5,11.4 L29.3,10.2 L31.1,9.1 L32.9,6.7 L34.8,8.9 L36.6,11.1 L38.4,13.3 L40.3,12.4 L42.1,15.1 L43.9,21.2 L45.8,19.7 L47.6,17.8 L49.4,18.2 L51.3,14.3 L53.1,14.9 L54.9,15.8 L56.7,18.4 L58.6,18.7 L60.4,19.1 L62.2,19.7 L64.1,24.0 L65.9,19.0 L67.7,22.4 L69.6,23.7 L71.4,21.7 L73.2,19.7 L75.1,17.9 L76.9,18.4 L78.7,16.6 L80.5,18.1 L82.4,20.3 L84.2,20.9 L86.0,17.6 L87.9,18.9 L89.7,16.8 L91.5,17.5 L93.4,17.4 L95.2,14.8 L97.0,12.2 L98.8,14.6 L100.7,14.8 L102.5,16.0 L104.3,16.1 L106.2,16.6 L108.0,17.2" fill="none" stroke="#D83A3A" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">746.26</span><span class="rh-chg dn">&#9660; -1.83%</span></a><a class="rh-tile" href="terminal.html" title="Open TSLA in the terminal"><span class="rh-sym">TSLA</span><svg class="rh-spark" viewBox="0 0 108 26" width="108" height="26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0,16.7 L1.8,14.5 L3.7,14.0 L5.5,14.7 L7.3,15.5 L9.2,13.4 L11.0,14.7 L12.8,15.4 L14.6,17.6 L16.5,18.9 L18.3,21.0 L20.1,17.4 L22.0,15.9 L23.8,12.4 L25.6,15.6 L27.5,16.3 L29.3,11.0 L31.1,6.7 L32.9,7.6 L34.8,7.8 L36.6,8.8 L38.4,7.7 L40.3,9.1 L42.1,12.7 L43.9,24.0 L45.8,20.1 L47.6,14.7 L49.4,14.2 L51.3,11.2 L53.1,9.4 L54.9,11.4 L56.7,14.2 L58.6,14.1 L60.4,13.1 L62.2,15.7 L64.1,23.4 L65.9,12.7 L67.7,12.9 L69.6,14.1 L71.4,8.7 L73.2,5.0 L75.1,2.1 L76.9,2.0 L78.7,2.0 L80.5,5.8 L82.4,17.4 L84.2,18.3 L86.0,22.6 L87.9,22.9 L89.7,22.5 L91.5,18.9 L93.4,17.9 L95.2,18.6 L97.0,15.2 L98.8,10.5 L100.7,11.0 L102.5,10.8 L104.3,10.3 L106.2,10.5 L108.0,12.6 L108.0,26.0 L0,26.0 Z" fill="#2AA198" opacity="0.13"/><path d="M0.0,16.7 L1.8,14.5 L3.7,14.0 L5.5,14.7 L7.3,15.5 L9.2,13.4 L11.0,14.7 L12.8,15.4 L14.6,17.6 L16.5,18.9 L18.3,21.0 L20.1,17.4 L22.0,15.9 L23.8,12.4 L25.6,15.6 L27.5,16.3 L29.3,11.0 L31.1,6.7 L32.9,7.6 L34.8,7.8 L36.6,8.8 L38.4,7.7 L40.3,9.1 L42.1,12.7 L43.9,24.0 L45.8,20.1 L47.6,14.7 L49.4,14.2 L51.3,11.2 L53.1,9.4 L54.9,11.4 L56.7,14.2 L58.6,14.1 L60.4,13.1 L62.2,15.7 L64.1,23.4 L65.9,12.7 L67.7,12.9 L69.6,14.1 L71.4,8.7 L73.2,5.0 L75.1,2.1 L76.9,2.0 L78.7,2.0 L80.5,5.8 L82.4,17.4 L84.2,18.3 L86.0,22.6 L87.9,22.9 L89.7,22.5 L91.5,18.9 L93.4,17.9 L95.2,18.6 L97.0,15.2 L98.8,10.5 L100.7,11.0 L102.5,10.8 L104.3,10.3 L106.2,10.5 L108.0,12.6" fill="none" stroke="#2AA198" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="rh-px">385.83</span><span class="rh-chg dn">&#9660; -1.95%</span></a></div>
+
+  <div class="rh-body">
+    <div class="rh-col">
+      <p class="rh-h">Latest narratives</p>
+      <ul><li><span class="rh-grade rh-g-D">D</span><span class="rh-nt">US-China Trade Walls Harden</span><span class="rh-nm"></span></li><li><span class="rh-grade rh-g-D">D</span><span class="rh-nt">Crypto Security Crisis and Quantum Fear</span><span class="rh-nm"></span></li><li><span class="rh-grade rh-g-D">D</span><span class="rh-nt">Hawkish Fed and Firm Dollar</span><span class="rh-nm">DXY UUP</span></li></ul>
+    </div>
+    <div class="rh-col">
+      <p class="rh-h">What's inside</p>
+      <p class="rh-kv">
+        <b>189</b> symbols &middot; <b>101,431</b> daily bars<br>
+        <b>278</b> narratives over <b>69</b> runs<br>
+        Realised: 316 windows &middot; +34% hit &middot; -4.3% mean excess vs SPY
+      </p>
+    </div>
+  </div>
+
+  <div class="rh-foot">
+    <a class="rh-cta" href="terminal.html">&#9632; LAUNCH TERMINAL</a>
+    <button class="rh-ghost" type="button" data-rh-embed="terminal.html">Run it inline</button>
+    <span class="rh-note">charts &middot; narrative markers &middot; regime &middot; alpha
+      &mdash; data as of 2026-12-30</span>
+  </div>
+</section>
+<script>
+(function () {
+  var b = document.querySelector('.rh-term [data-rh-embed]');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.className = 'rh-frame';
+    f.src = b.getAttribute('data-rh-embed');
+    f.title = 'RedHood Terminal';
+    f.loading = 'lazy';
+    b.closest('.rh-term').appendChild(f);
+    b.remove();
+  });
+})();
+</script>
+
+
+  <details class="embeds-section sec" open>
+    <summary class="sec-summary">
+      <span class="links-header">SIGINT &mdash; Signal Cards &middot; 50 of 760 &middot; 29 narrative-cited + top 55 &middot; 2027-01-02 08:02</span>
+      <span class="sec-chevron">&#9662;</span>
+    </summary>
+    <div class="cmdbar">
+      <input id="cardSearch" class="cmd-input" type="text" placeholder="SEARCH SIGNALS / HANDLES…" autocomplete="off">
+      <button id="citedToggle" class="cmd-btn" type="button">&#9670; CITED ONLY</button>
+      <select id="acctFilter" class="cmd-select" aria-label="Filter by account"><option value="">ALL ACCOUNTS</option></select>
+      <select id="sortSel" class="cmd-select" aria-label="Sort cards">
+        <option value="recent">SORT &middot; RECENT</option>
+        <option value="handle">SORT &middot; HANDLE</option>
+      </select>
+      <span id="cardCount" class="cmd-count"></span>
+      <a class="cmd-btn cmd-link" href="cards.html">HISTORY &rarr;</a>
+    </div>
+    <div class="tweet-grid" id="tweetGrid"><div class="tweet-embed" id="feed-1" data-handle="marketfeed" data-cited="0" data-ts="2027-01-02T08:00:03" data-search="@marketfeed follow us on x for even faster headlines! https://x.com/marketnews_feed"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-ts">2027-01-02 08:00</span></span></div><div class="tw-body">Follow us on X for even faster headlines! https://x.com/MarketNews_Feed</div><a class="tw-link" href="https://t.me/marketfeed/1104128" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-2" data-handle="marketfeed" data-cited="0" data-ts="2027-01-02T07:53:29" data-search="@marketfeed kuwait shifts to online classes and postpones exams until january 6, education ministry says. ..."><div class="tw-card"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-ts">2027-01-02 07:53</span></span></div><div class="tw-body">KUWAIT SHIFTS TO ONLINE CLASSES AND POSTPONES EXAMS UNTIL JANUARY 6, EDUCATION MINISTRY SAYS. ...</div><a class="tw-link" href="https://t.me/marketfeed/1104127" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-3" data-handle="marketfeed" data-cited="1" data-ts="2027-01-02T07:52:02" data-search="@marketfeed crypto update: #bitcoin 47099.00 -4.58% #ether 1529.90 -4.03% #solana 57.6400 -3.87% #cardano 0.1178 -5.01% #bitcoincash 177.71 -3.69% #litecoin 38.44 -3.92% #stellar 0.1029 -3.74% #dogecoin 0.0438 -4.78% #uniswap 4.4676 -7.31% #chainlink 7.0893 -4.54% #polkadot 0.4986 -4.96% #avalanche 5.3000 -4.33% ..."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 07:52</span></span></div><div class="tw-body">CRYPTO UPDATE: #BITCOIN 47099.00 -4.58% #ETHER 1529.90 -4.03% #SOLANA 57.6400 -3.87% #CARDANO 0.1178 -5.01% #BITCOINCASH 177.71 -3.69% #LITECOIN 38.44 -3.92% #STELLAR 0.1029 -3.74% #DOGECOIN 0.0438 -4.78% #UNISWAP 4.4676 -7.31% #CHAINLINK 7.0893 -4.54% #POLKADOT 0.4986 -4.96% #AV…</div><a class="tw-link" href="https://t.me/marketfeed/1104126" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-4" data-handle="marketfeed" data-cited="1" data-ts="2027-01-02T07:52:01" data-search="@marketfeed weekend markets update: #dow 48807 -1.25% #nasdaq 26733 -1.81% #dax 26021 -1.27% #ftse 10810 -1.01% #hangseng 22423 -0.94% #eurusd 10506 -0.33% #gold 3547 -0.85% #silver 4228 -0.09% #usoil 9104 +13.03% ..."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketfeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 07:52</span></span></div><div class="tw-body">WEEKEND MARKETS UPDATE: #DOW 48807 -1.25% #NASDAQ 26733 -1.81% #DAX 26021 -1.27% #FTSE 10810 -1.01% #HANGSENG 22423 -0.94% #EURUSD 10506 -0.33% #GOLD 3547 -0.85% #SILVER 4228 -0.09% #USOIL 9104 +13.03% ...</div><a class="tw-link" href="https://t.me/marketfeed/1104125" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-5" data-handle="wublockchainenglish" data-cited="0" data-ts="2027-01-02T07:12:49" data-search="@wublockchainenglish 2026 top 10 project updates hyperliquid hits record protocol revenue, stablecoin chains arc and tempo launch mainnets, multiple ethereum l2s shut down, ethereum and solana accelerate post-quantum upgrades, robinhood chain tops b in dex volume, and aave v4 launches on ethereum mainnet. for the complete article and weekly curated reports, subscribe to our substack: — link"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@wublockchainenglish</span><span class="tw-meta"><span class="tw-ts">2027-01-02 07:12</span></span></div><div class="tw-body">2026 Top 10 Project Updates Hyperliquid Hits Record Protocol Revenue, Stablecoin Chains Arc and Tempo Launch Mainnets, Multiple Ethereum L2s Shut Down, Ethereum and Solana Accelerate Post-Quantum Upgrades, Robinhood Chain Tops B in DEX Volume, and Aave V4 Launches on Ethereum Mai…</div><a class="tw-link" href="https://t.me/wublockchainenglish/27340" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-6" data-handle="cryptogoodreads" data-cited="1" data-ts="2027-01-02T07:03:00" data-search="@cryptogoodreads aporia (@0xaporia) on x — you can see an obvious tendency in this chart: for the most part, everything trends together. what a surprise, innit? but there are always a few shitters that either pump or rug while everything e… https://x.com/0xaporia/status/2139273327105417609?s=52"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@cryptogoodreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 07:03</span></span></div><div class="tw-body">Aporia (@0xaporia) on X — You can see an obvious tendency in this chart: for the most part, everything trends together. What a surprise, innit? But there are always a few shitters that either pump or rug while everything e… https://x.com/0xaporia/status/2139273327105417609?s=52</div><a class="tw-link" href="https://t.me/cryptogoodreads/8161" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-7" data-handle="cointelegraph" data-cited="1" data-ts="2027-01-02T07:02:33" data-search="@cointelegraph 🚀 bold: tim draper says bitcoin hits $250,000 by december. his reason is hyperinflation. he has made the same $250,000 call before. $btc is at about $47,000, so it needs to go up more than 5x in a year. is he early or wrong? news | markets | youtube"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@cointelegraph</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 07:02</span></span></div><div class="tw-body">🚀 BOLD: Tim Draper says Bitcoin hits $250,000 by December. His reason is hyperinflation. He has made the same $250,000 call before. $BTC is at about $47,000, so it needs to go up more than 5x in a year. Is he early or wrong? News | Markets | YouTube</div><a class="tw-link" href="https://t.me/cointelegraph/74232" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-8" data-handle="finbold" data-cited="1" data-ts="2027-01-02T06:23:44" data-search="@finbold a $1,000 position in spacex two months ago tells a story. the number may surprise you. what does the performance reveal about the aerospace and ai giant? #spacex #stocks #markets https://finbold.com/1000-invested-in-spacex-stock-2-months-ago-is-now-worth-6"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@finbold</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 06:23</span></span></div><div class="tw-body">A $1,000 position in SpaceX two months ago tells a story. The number may surprise you. What does the performance reveal about the aerospace and AI giant? #SpaceX #Stocks #Markets https://finbold.com/1000-invested-in-spacex-stock-2-months-ago-is-now-worth-6</div><a class="tw-link" href="https://t.me/Finbold/21495" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-9" data-handle="finbold" data-cited="1" data-ts="2027-01-02T06:10:54" data-search="@finbold a trading expert has set a specific date for nvidia to reach $1,000. the forecast follows a key technical correction. is the stock entering a new bullish phase? #nvidia #stocks #markets https://finbold.com/trading-expert-sets-date-when-nvidia-will-hit-1000"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@finbold</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 06:10</span></span></div><div class="tw-body">A trading expert has set a specific date for Nvidia to reach $1,000. The forecast follows a key technical correction. Is the stock entering a new bullish phase? #Nvidia #Stocks #Markets https://finbold.com/trading-expert-sets-date-when-nvidia-will-hit-1000</div><a class="tw-link" href="https://t.me/Finbold/21494" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-10" data-handle="cointelegraph" data-cited="1" data-ts="2027-01-02T06:01:46" data-search="@cointelegraph 🚨 big: us crude is up nearly 8% in weekend trading on ig after the strikes on iran. the main oil market is still shut, so monday&#x27;s open is the one to watch. brent ended 2026 at $90.33, up 48% on the year. news | markets | youtube"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@cointelegraph</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 06:01</span></span></div><div class="tw-body">🚨 BIG: US crude is up nearly 8% in weekend trading on IG after the strikes on Iran. The main oil market is still shut, so Monday&#x27;s open is the one to watch. Brent ended 2026 at $90.33, up 48% on the year. News | Markets | YouTube</div><a class="tw-link" href="https://t.me/cointelegraph/74230" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-11" data-handle="tradehaven" data-cited="1" data-ts="2027-01-02T05:54:24" data-search="@tradehaven israel media claim that iran&#x27;s supreme leader mojtaba khamenei has been killed the guardian: iran has told its regional leaders that supreme leader mojtaba khamenei is alive and was not killed in the us attack. no further details or independent confirmation available."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 05:54</span></span></div><div class="tw-body">Israel media claim that Iran&#x27;s Supreme Leader Mojtaba Khamenei has been killed The Guardian: Iran has told its regional leaders that Supreme Leader Mojtaba Khamenei is alive and was not killed in the US attack. No further details or independent confirmation available.</div><a class="tw-link" href="https://t.me/tradehaven/83041" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-12" data-handle="cryptogoodreads" data-cited="0" data-ts="2027-01-02T05:44:50" data-search="@cryptogoodreads free inversebrah moment here for those who want to take it"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@cryptogoodreads</span><span class="tw-meta"><span class="tw-ts">2027-01-02 05:44</span></span></div><div class="tw-body">free inversebrah moment here for those who want to take it</div><a class="tw-link" href="https://t.me/cryptogoodreads/8160" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-13" data-handle="fxstreetforex" data-cited="1" data-ts="2027-01-02T05:01:59" data-search="@fxstreetforex breaking: us, israel launch new attacks against iran, crude oil perps rally more than 8% the united states and israel have launched a new wave of attacks in the last 10 hours. the attacks have targeted multiple top-ranking iranian officials, including iran&#x27;s supreme leader, mojtaba... read more👈"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@fxstreetforex</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 05:01</span></span></div><div class="tw-body">Breaking: US, Israel launch new attacks against Iran, Crude Oil perps rally more than 8% The United States and Israel have launched a new wave of attacks in the last 10 hours. The attacks have targeted multiple top-ranking Iranian officials, including Iran&#x27;s supreme leader, Mojta…</div><a class="tw-link" href="https://t.me/fxstreetforex/215851" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-14" data-handle="cointelegraph" data-cited="1" data-ts="2027-01-02T05:01:26" data-search="@cointelegraph 🇮🇷 big: iran has struck israel and the uae in retaliatory strikes, after earlier attacks on uae sites. news | markets | youtube"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@cointelegraph</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 05:01</span></span></div><div class="tw-body">🇮🇷 BIG: Iran has struck Israel and the UAE in retaliatory strikes, after earlier attacks on UAE sites. News | Markets | YouTube</div><a class="tw-link" href="https://t.me/cointelegraph/74229" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-15" data-handle="finbold" data-cited="1" data-ts="2027-01-02T05:01:26" data-search="@finbold ripple’s first 1 billion xrp unlock of 2027 is complete. the net supply addition may matter less than the market reaction. does the pattern from 2026 suggest a calm or turbulent week ahead? #xrp #crypto #markets https://finbold.com/xrp-price-prediction-after-2027s-1st-1-billion-unlock"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@finbold</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 05:01</span></span></div><div class="tw-body">Ripple’s first 1 billion XRP unlock of 2027 is complete. The net supply addition may matter less than the market reaction. Does the pattern from 2026 suggest a calm or turbulent week ahead? #XRP #Crypto #Markets https://finbold.com/xrp-price-prediction-after-2027s-1st-1-billion-u…</div><a class="tw-link" href="https://t.me/Finbold/21493" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-16" data-handle="onecryptofeed" data-cited="1" data-ts="2027-01-02T04:44:57" data-search="@onecryptofeed oil perpetual futures soar on crypto platform after iran strikes - bloomberg"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@OneCryptoFeed</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 04:44</span></span></div><div class="tw-body">Oil Perpetual Futures Soar on Crypto Platform After Iran Strikes - Bloomberg</div><a class="tw-link" href="https://t.me/onecryptofeed/73313" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-17" data-handle="tradehaven" data-cited="0" data-ts="2027-01-02T04:09:14" data-search="@tradehaven wealthy asian investors turn to hedge funds to navigate volatile markets in 2027 https://bt.sg/dmic?utm_source=android-share&amp;utm_medium=app"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-ts">2027-01-02 04:09</span></span></div><div class="tw-body">Wealthy Asian investors turn to hedge funds to navigate volatile markets in 2027 https://bt.sg/DmiC?utm_source=android-share&amp;utm_medium=app</div><a class="tw-link" href="https://t.me/tradehaven/83039" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-18" data-handle="fxstreetforex" data-cited="0" data-ts="2027-01-02T04:02:19" data-search="@fxstreetforex 🚨most traders don&#x27;t breach because they trade badly. they breach because they chose a challenge with rules that were never built for how they trade. drawdown types, news restrictions, platform limitations. it is all in the fine print. 🧐 propinder shows you the full rule set before you commit. full transparency, no hidden conditions. ✔️ take the free profiling survey and find the challenge built for your trading style: https://fxstreet.page.link/tknxctmta1hxpjvs6"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@fxstreetforex</span><span class="tw-meta"><span class="tw-ts">2027-01-02 04:02</span></span></div><div class="tw-body">🚨Most traders don&#x27;t breach because they trade badly. They breach because they chose a challenge with rules that were never built for how they trade. Drawdown types, news restrictions, platform limitations. It is all in the fine print. 🧐 Propinder shows you the full rule set befor…</div><a class="tw-link" href="https://t.me/fxstreetforex/215849" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-19" data-handle="marketsalpha" data-cited="1" data-ts="2027-01-02T03:16:23" data-search="@marketsalpha 🚫🛢🇮🇷 the united states has suspended logistical support in the hormuz strait following the initiation of a new military operation in the middle east. iran is now set to target anything linked to oil and gas in the region, including violator tankers, ports, and loading terminals, according to media reports."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketsAlpha</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 03:16</span></span></div><div class="tw-body">🚫🛢🇮🇷 The United States has suspended logistical support in the Hormuz Strait following the initiation of a new military operation in the Middle East. Iran is now set to target anything linked to oil and gas in the region, including violator tankers, ports, and loading terminals, …</div><a class="tw-link" href="https://t.me/marketsAlpha/53837" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-20" data-handle="cointelegraph" data-cited="0" data-ts="2027-01-02T03:03:12" data-search="@cointelegraph 🇮🇱🇮🇷 big: the wall street journal says israel has launched a new wave of attacks targeting iran. news | markets | youtube"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@cointelegraph</span><span class="tw-meta"><span class="tw-ts">2027-01-02 03:03</span></span></div><div class="tw-body">🇮🇱🇮🇷 BIG: The Wall Street Journal says Israel has launched a new wave of attacks targeting Iran. News | Markets | YouTube</div><a class="tw-link" href="https://t.me/cointelegraph/74228" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-21" data-handle="tradehaven" data-cited="1" data-ts="2027-01-02T02:41:44" data-search="@tradehaven is a.i. generating new ideas? even skeptics now say it might be. https://www.nytimes.com/2026/12/31/science/ai-new-ideas-revisited.html?smid=nytcore-android-share"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@tradehaven</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 02:41</span></span></div><div class="tw-body">Is A.I. Generating New Ideas? Even Skeptics Now Say It Might Be. https://www.nytimes.com/2026/12/31/science/ai-new-ideas-revisited.html?smid=nytcore-android-share</div><a class="tw-link" href="https://t.me/tradehaven/83038" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-22" data-handle="unusual whales" data-cited="0" data-ts="2027-01-02T02:12:53" data-search="@unusual whales traders price a 59% chance a court blocks paid early access to trump&#x27;s truth social posts the implied odds rose 11 pts in a day, up from 48%. a federal judge said last week that the paid service likely violates the constitution."><div class="tw-card"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-ts">2027-01-02 02:12</span></span></div><div class="tw-body">Traders price a 59% chance a court blocks paid early access to Trump&#x27;s Truth Social posts The implied odds rose 11 pts in a day, up from 48%. A federal judge said last week that the paid service likely violates the Constitution.</div><a class="tw-link" href="https://unusualwhales.com/news/court-block-truth-social-early-access-odds-jump-2027-01-02/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-23" data-handle="financefeeds" data-cited="1" data-ts="2027-01-02T01:54:24" data-search="@financefeeds pltr stock $210.54: 25% december gain before jobs week updated 2 january 2027. palantir technologies (nasdaq: pltr) last closed at $210.54 on thursday, 31 december, down 1.12 percent on the day but up 25.0… https://financefeeds.com/palantir-pltr-stock-211-saturday-week-ahead-after-25-percent-december-bull-225-bear-176/"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 01:54</span></span></div><div class="tw-body">PLTR Stock $210.54: 25% December Gain Before Jobs Week Updated 2 January 2027. Palantir Technologies (NASDAQ: PLTR) last closed at $210.54 on Thursday, 31 December, down 1.12 percent on the day but up 25.0… https://financefeeds.com/palantir-pltr-stock-211-saturday-week-ahead-afte…</div><a class="tw-link" href="https://t.me/financefeeds/38460" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-24" data-handle="financefeeds" data-cited="1" data-ts="2027-01-02T01:54:07" data-search="@financefeeds oil price today: brent $90.33, iran strikes before reopen updated 2 january 2027. brent crude last settled at $90.33 a barrel on thursday, 31 december, up 7.1 percent, and us west texas intermediate at… https://financefeeds.com/oil-price-today-brent-90-33-saturday-iran-strikes-before-sunday-reopen-bull-98-bear-83/"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 01:54</span></span></div><div class="tw-body">Oil Price Today: Brent $90.33, Iran Strikes Before Reopen Updated 2 January 2027. Brent crude last settled at $90.33 a barrel on Thursday, 31 December, up 7.1 percent, and US West Texas Intermediate at… https://financefeeds.com/oil-price-today-brent-90-33-saturday-iran-strikes-be…</div><a class="tw-link" href="https://t.me/financefeeds/38459" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-25" data-handle="financefeeds" data-cited="1" data-ts="2027-01-02T01:53:50" data-search="@financefeeds dow jones 49,521: iran strikes before futures reopen sunday updated 2 january 2027. the dow jones industrial average last closed at 49,520.78 on thursday, 31 december, down 441.73 points or 0.88 percent, its fourth… https://financefeeds.com/dow-jones-49521-saturday-week-ahead-iran-strikes-jobs-report-friday-bull-50539-bear-47714/"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@financefeeds</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 01:53</span></span></div><div class="tw-body">Dow Jones 49,521: Iran Strikes Before Futures Reopen Sunday Updated 2 January 2027. The Dow Jones Industrial Average last closed at 49,520.78 on Thursday, 31 December, down 441.73 points or 0.88 percent, its fourth… https://financefeeds.com/dow-jones-49521-saturday-week-ahead-ira…</div><a class="tw-link" href="https://t.me/financefeeds/38458" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-26" data-handle="ahboyashreads" data-cited="1" data-ts="2027-01-02T01:41:58" data-search="@ahboyashreads bitcoin lightning wallet alby hit by security breach, systems shut down source"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 01:41</span></span></div><div class="tw-body">Bitcoin Lightning wallet Alby hit by security breach, systems shut down Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26323" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-27" data-handle="marketsalpha" data-cited="1" data-ts="2027-01-02T01:34:40" data-search="@marketsalpha 🚨 the pentagon has announced the start of a large-scale military operation against iran. president trump stated that the new campaign will be twice as powerful as previous ones and will continue as long as necessary. he expressed disinterest in further negotiations, citing iran&#x27;s reluctance to respond to economic pressure. the operation aims to undermine iran&#x27;s nuclear and military capabilities, involving hundreds of aircraft and the use of powerful bombs. iran has vowed to retaliate against the u.s. and its allies. democrats are pushing for an end to the operation and have threatened impeachment. trump will hold a press conference at 9:00 et today."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketsAlpha</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 01:34</span></span></div><div class="tw-body">🚨 The Pentagon has announced the start of a large-scale military operation against Iran. President Trump stated that the new campaign will be twice as powerful as previous ones and will continue as long as necessary. He expressed disinterest in further negotiations, citing Iran&#x27;s…</div><a class="tw-link" href="https://t.me/marketsAlpha/53836" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-28" data-handle="unusual whales" data-cited="0" data-ts="2027-01-02T00:49:20" data-search="@unusual whales odds hillary clinton testifies to congress on epstein jump to 30% on polymarket traders on polymarket priced a 30% chance of hillary clinton testifying, up from 12% a day earlier. odds for bill clinton rose to 35%."><div class="tw-card"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-ts">2027-01-02 00:49</span></span></div><div class="tw-body">Odds Hillary Clinton testifies to Congress on Epstein jump to 30% on Polymarket Traders on Polymarket priced a 30% chance of Hillary Clinton testifying, up from 12% a day earlier. Odds for Bill Clinton rose to 35%.</div><a class="tw-link" href="https://unusualwhales.com/news/polymarket-hillary-clinton-testify-congress-epstein-odds-2027-01-02/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-29" data-handle="degentradinghouse" data-cited="0" data-ts="2027-01-02T00:48:44" data-search="@degentradinghouse uhhh"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@degentradinghouse</span><span class="tw-meta"><span class="tw-ts">2027-01-02 00:48</span></span></div><div class="tw-body">Uhhh</div><a class="tw-link" href="https://t.me/degentradinghouse/10253" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-30" data-handle="degentradinghouse" data-cited="0" data-ts="2027-01-02T00:48:41" data-search="@degentradinghouse trump says &#x27;50-50, maybe 70-30&#x27; chance us killed khamenei: nyt source"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@degentradinghouse</span><span class="tw-meta"><span class="tw-ts">2027-01-02 00:48</span></span></div><div class="tw-body">Trump says &#x27;50-50, maybe 70-30&#x27; chance US killed Khamenei: NYT Source</div><a class="tw-link" href="https://t.me/degentradinghouse/10252" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-31" data-handle="unusual whales" data-cited="1" data-ts="2027-01-02T00:47:22" data-search="@unusual whales nvidia is trading at about the same price as two years ago, but its revenue has more than tripled to $361.8 billion and its p/e has fallen from 54x to under 15x nvidia closed 2026 at $134.85, almost exactly its $134.29 close at the end of 2024, while its trailing revenue rose from $113.3 billion to $361.8 billion, net income rose 3.6 times to $226.3 billion, and its trailing p/e fell from about 54 to under 15."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Unusual Whales</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-02 00:47</span></span></div><div class="tw-body">Nvidia Is Trading at About the Same Price as Two Years Ago, but Its Revenue Has More Than Tripled to $361.8 Billion and Its P/E Has Fallen From 54x to Under 15x Nvidia closed 2026 at $134.85, almost exactly its $134.29 close at the end of 2024, while its trailing revenue rose fro…</div><a class="tw-link" href="https://unusualwhales.com/news/nvidia-same-price-two-years-ago-revenue-tripled-361-billion-2027-01-01/" target="_blank">Read post &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-32" data-handle="wublockchainenglish" data-cited="1" data-ts="2027-01-01T23:52:44" data-search="@wublockchainenglish franklin templeton predicts ai could identify satoshi nakamoto in 2027 franklin templeton released 14 crypto predictions for 2027, including that ai could confirm the identity of bitcoin creator satoshi nakamoto. the asset manager also expects bitcoin to introduce optional quantum-resistant addresses, with more than 1 million btc moving to them, and predicts the community will reach a consensus on how to handle satoshi’s holdings without a fork. franklin templeton expects assets in tokenized money market funds to exceed $50 billion and an ai agent to launch a token with a $10 billion fully diluted valuation. it also predicts that cybersecurity will attract more venture capital globally than any other sector, while at least 12 token projects once valued above $1 billion will shut down, merge, or convert to equity. the firm expects bank capital reforms to pave the way for crypto lending and spot trading by banks. it also predicts that a blockchain will rank among the world’s top five payment settlement networks or top three equity settlement networks. — link"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@wublockchainenglish</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 23:52</span></span></div><div class="tw-body">Franklin Templeton Predicts AI Could Identify Satoshi Nakamoto in 2027 Franklin Templeton released 14 crypto predictions for 2027, including that AI could confirm the identity of Bitcoin creator Satoshi Nakamoto. The asset manager also expects Bitcoin to introduce optional quantu…</div><a class="tw-link" href="https://t.me/wublockchainenglish/27339" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-33" data-handle="degentradinghouse" data-cited="0" data-ts="2027-01-01T23:24:32" data-search="@degentradinghouse oh nice we restarting the war"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@degentradinghouse</span><span class="tw-meta"><span class="tw-ts">2027-01-01 23:24</span></span></div><div class="tw-body">Oh nice we restarting the war</div><a class="tw-link" href="https://t.me/degentradinghouse/10251" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-34" data-handle="wublockchainenglish" data-cited="0" data-ts="2027-01-01T23:16:05" data-search="@wublockchainenglish highlight clip: nic carter: why do bitcoin&#x27;s core developers avoid the spotlight? nic carter: why do bitcoin&#x27;s core developers avoid the spotlight? castle island ventures founding partner nic carter said in a december 7 interview with threadguy that his attempt to document bitcoin community members&#x27; positions on quantum risks upset some developers. he explained that many prefer to stay behind the scenes and avoid public scrutiny because they can face pressure or even lawsuits, citing craig wright&#x27;s legal actions against bitcoin developers. carter said he reviewed posts on reddit and twitter and contacted individuals by email. some asked to be excluded from his list, claiming they had retired from bitcoin involvement, yet he later found them still discussing bitcoin-related issues on social media. — link"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@wublockchainenglish</span><span class="tw-meta"><span class="tw-ts">2027-01-01 23:16</span></span></div><div class="tw-body">Highlight Clip: Nic Carter: Why Do Bitcoin&#x27;s Core Developers Avoid the Spotlight? Nic Carter: Why Do Bitcoin&#x27;s Core Developers Avoid the Spotlight? Castle Island Ventures founding partner Nic Carter said in a December 7 interview with threadguy that his attempt to document Bitcoi…</div><a class="tw-link" href="https://t.me/wublockchainenglish/27338" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-35" data-handle="ahboyashreads" data-cited="0" data-ts="2027-01-01T21:40:48" data-search="@ahboyashreads trump says &#x27;50-50, maybe 70-30&#x27; chance us killed khamenei: nyt source"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-ts">2027-01-01 21:40</span></span></div><div class="tw-body">Trump says &#x27;50-50, maybe 70-30&#x27; chance US killed Khamenei: NYT Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26322" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-36" data-handle="ahboyashreads" data-cited="1" data-ts="2027-01-01T20:24:00" data-search="@ahboyashreads trump: news conference tomorrow at mar a lago to discuss iran attack trump: general caine hegseth ratcliffe and clayton to document successful iran strike trump: trump will attend news conference on iran attack source"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@ahboyashreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 20:24</span></span></div><div class="tw-body">Trump: news conference tomorrow at Mar a Lago to discuss Iran attack Trump: general Caine Hegseth Ratcliffe and Clayton to document successful Iran strike Trump: Trump will attend news conference on Iran attack Source</div><a class="tw-link" href="https://t.me/ahboyashreads/26321" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-37" data-handle="watcherguru" data-cited="1" data-ts="2027-01-01T19:17:42" data-search="@watcherguru just in: 🇺🇸🇮🇱🇮🇷 bitcoin falls under $47,000 as us, israel and iran resume war. $350,000,000 liquidated from the crypto market in the past 3 hours. @watcherguru"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 19:17</span></span></div><div class="tw-body">JUST IN: 🇺🇸🇮🇱🇮🇷 Bitcoin falls under $47,000 as US, Israel and Iran resume war. $350,000,000 liquidated from the crypto market in the past 3 hours. @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/17028" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-38" data-handle="cryptogoodreads" data-cited="1" data-ts="2027-01-01T19:10:10" data-search="@cryptogoodreads taobanker (@taobanker) on x — s&amp;p only up 6% this year but all good investors were up at least 50%, that&#x27;s a 4400 bps spread, this is the most relevant fact for the k shape economy, this is why the top tier cars and watches ar… https://x.com/taobanker/status/2138720522309640327?s=52"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@cryptogoodreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 19:10</span></span></div><div class="tw-body">taobanker (@taobanker) on X — S&amp;P only up 6% this year but all good investors were up at least 50%, that&#x27;s a 4400 bps spread, this is the most relevant fact for the k shape economy, this is why the top tier cars and watches ar… https://x.com/taobanker/status/2138720522309640327?s…</div><a class="tw-link" href="https://t.me/cryptogoodreads/8159" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-39" data-handle="wublockchainenglish" data-cited="1" data-ts="2027-01-01T18:19:30" data-search="@wublockchainenglish just in: trump confirms new us strikes on iran, israel joins operation according to bloomberg, us president donald trump confirmed that the us launched missile and drone strikes against multiple targets in iran, while israel said it also participated. trump warned that iranian energy and other infrastructure would be targeted if iran attacked regional energy infrastructure. iran&#x27;s nour news agency reported that iran had begun launching retaliatory strikes against us military bases in the middle east. israel suspended all civilian aviation operations nationwide. the extent of the damage remains unclear, and no casualties have been reported so far. — link"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@wublockchainenglish</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 18:19</span></span></div><div class="tw-body">Just In: Trump Confirms New US Strikes on Iran, Israel Joins Operation According to Bloomberg, US President Donald Trump confirmed that the US launched missile and drone strikes against multiple targets in Iran, while Israel said it also participated. Trump warned that Iranian en…</div><a class="tw-link" href="https://t.me/wublockchainenglish/27337" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-40" data-handle="onecryptofeed" data-cited="0" data-ts="2027-01-01T18:09:16" data-search="@onecryptofeed south korea’s landmark crypto bill stuck in limbo over two major sticking points - the block"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@OneCryptoFeed</span><span class="tw-meta"><span class="tw-ts">2027-01-01 18:09</span></span></div><div class="tw-body">South Korea’s landmark crypto bill stuck in limbo over two major sticking points - The Block</div><a class="tw-link" href="https://t.me/onecryptofeed/73312" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-41" data-handle="marketsalpha" data-cited="1" data-ts="2027-01-01T17:47:49" data-search="@marketsalpha 🔥⚠️🇮🇷 the new york times reports that the u.s. has launched a new wave of strikes against iran, with significant military actions coordinated with israel. the israeli defense forces have declared nationwide air alerts. former president trump confirmed a comprehensive assault using missiles, aircraft, and drones, citing the need to prevent iran from obtaining nuclear weapons. iran has begun its first wave of attacks toward israel, while reports suggest the possible death of iran&#x27;s supreme leader. u.s. congress is set to push for legislation to halt the war."><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@marketsAlpha</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 17:47</span></span></div><div class="tw-body">🔥⚠️🇮🇷 The New York Times reports that the U.S. has launched a new wave of strikes against Iran, with significant military actions coordinated with Israel. The Israeli Defense Forces have declared nationwide air alerts. Former President Trump confirmed a comprehensive assault usin…</div><a class="tw-link" href="https://t.me/marketsAlpha/53835" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-42" data-handle="watcherguru" data-cited="1" data-ts="2027-01-01T16:23:22" data-search="@watcherguru just in: 🇺🇸🇮🇷 bitcoin falls under $48,000 following reports that president trump is expected to launch a new wave of major strikes on iran. over $100,000,000 worth of longs liquidated from the crypto market in the past 15 minutes. @watcherguru"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@WatcherGuru</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 16:23</span></span></div><div class="tw-body">JUST IN: 🇺🇸🇮🇷 Bitcoin falls under $48,000 following reports that President Trump is expected to launch a new wave of major strikes on Iran. Over $100,000,000 worth of longs liquidated from the crypto market in the past 15 minutes. @WatcherGuru</div><a class="tw-link" href="https://t.me/WatcherGuru/17027" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-43" data-handle="ponzitrades" data-cited="0" data-ts="2027-01-01T15:34:28" data-search="@ponzitrades i’m referencing the mclady nft project here"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@ponzitrades</span><span class="tw-meta"><span class="tw-ts">2027-01-01 15:34</span></span></div><div class="tw-body">I’m referencing the mclady nft project here</div><a class="tw-link" href="https://t.me/ponzitrades/3766" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-44" data-handle="onecryptofeed" data-cited="0" data-ts="2027-01-01T15:07:29" data-search="@onecryptofeed how crypto vc changed in 2026 and how liquid funds traded in a bear market - the block"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@OneCryptoFeed</span><span class="tw-meta"><span class="tw-ts">2027-01-01 15:07</span></span></div><div class="tw-body">How crypto VC changed in 2026 and how liquid funds traded in a bear market - The Block</div><a class="tw-link" href="https://t.me/onecryptofeed/73311" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-45" data-handle="ponzitrades" data-cited="0" data-ts="2027-01-01T14:48:54" data-search="@ponzitrades new ink project supported by sergio (quotrons and wired dev) $100k mcap, 888 tokens 404. stake them to earn yield https://www.mcq.ink/ https://www.chimeras.ink/collection/ink-0xf6c12db591ffc63ee5056d3720ffd000f1d33da5?campaign=7&amp;view=token"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@ponzitrades</span><span class="tw-meta"><span class="tw-ts">2027-01-01 14:48</span></span></div><div class="tw-body">New Ink project supported by Sergio (quotrons and wired dev) $100k mcap, 888 tokens 404. stake them to earn yield https://www.mcq.ink/ https://www.chimeras.ink/collection/ink-0xf6c12db591ffc63ee5056d3720ffd000f1d33da5?campaign=7&amp;view=token</div><a class="tw-link" href="https://t.me/ponzitrades/3765" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-46" data-handle="financialjuice" data-cited="0" data-ts="2027-01-01T13:50:20" data-search="@financialjuice indian police: avalanche death toll in kashmiri mountain villages rises to 72, at least 10 missing |fj"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-ts">2027-01-01 13:50</span></span></div><div class="tw-body">Indian police: avalanche death toll in Kashmiri mountain villages rises to 72, at least 10 missing |FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/155291" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-47" data-handle="financialjuice" data-cited="0" data-ts="2027-01-01T13:39:20" data-search="@financialjuice ukmto: all crew reported safe, vessel undamaged |fj"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-ts">2027-01-01 13:39</span></span></div><div class="tw-body">Ukmto: all crew reported safe, vessel undamaged |FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/155290" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-48" data-handle="financialjuice" data-cited="0" data-ts="2027-01-01T13:38:50" data-search="@financialjuice ukmto: unidentified projectile reaches sea near tanker |fj"><div class="tw-card"><div class="tw-head"><span class="tw-handle">@financialjuice</span><span class="tw-meta"><span class="tw-ts">2027-01-01 13:38</span></span></div><div class="tw-body">UKMTO: unidentified projectile reaches sea near tanker |FJ</div><a class="tw-link" href="https://t.me/FinancialJuice/155289" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-49" data-handle="cryptogoodreads" data-cited="1" data-ts="2027-01-01T11:45:09" data-search="@cryptogoodreads gojo capital (@gojocapital) on x — i used to make around $1.5 million a year running one of the engineering teams at a quant trading firm in the same league as jane street. i was the top of my batch in cs at an ivy. i&#x27;m currently u… https://x.com/gojocapital/status/2138977293049454936?s=52"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">@cryptogoodreads</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 11:45</span></span></div><div class="tw-body">Gojo Capital (@GojoCapital) on X — I used to make around $1.5 million a year running one of the engineering teams at a quant trading firm in the same league as Jane Street. I was the top of my batch in CS at an Ivy. I&#x27;m currently u… https://x.com/gojocapital/status/21389772930494…</div><a class="tw-link" href="https://t.me/cryptogoodreads/8157" target="_blank">View on Telegram &rarr;</a></div></div>
+<div class="tweet-embed" id="feed-50" data-handle="noahpinion" data-cited="1" data-ts="2027-01-01T09:41:01" data-search="@noahpinion is time on america’s side in the taiwan strait? a guest post by arthur tellis"><div class="tw-card tw-card-cited"><div class="tw-head"><span class="tw-handle">Noahpinion</span><span class="tw-meta"><span class="tw-cited">&#9670; CITED</span><span class="tw-ts">2027-01-01 09:41</span></span></div><div class="tw-body">Is time on America’s side in the Taiwan Strait? A guest post by Arthur Tellis</div><a class="tw-link" href="https://www.noahpinion.blog/p/is-time-on-americas-side-in-the-taiwan" target="_blank">Read post &rarr;</a></div></div></div>
+  </details>
+
+  <div class="synopsis-section"><div class="synopsis-label">Market Intelligence Synopsis</div><div class="synopsis-byline">Compiled from 760 signal sources &middot; 2027-01-02 08:02 &middot; AI-assisted analysis</div><div class="synopsis-body"><p class="synopsis-para">Fresh US/Israel strikes on Iran have lifted USOIL +13% in thin weekend trading, with the reported killing of Supreme Leader Khamenei still unconfirmed amid conflicting Guardian and Israeli media accounts, and Hormuz logistics suspended. The desk takes no new long and flags the theme high-risk. This war-and-oil configuration has appeared 4x+ in history with crowded longs across BNO, CRAK, USO and XLE, so realized risk premium is largely priced, and chasing a weekend gap into a Monday cash open is high-entropy. If forced to express, the view prefers XLE over crowded USO/BNO as a partial hedge.</p><p class="synopsis-para">A CRISIS regime and a 0% heat budget dictate no new position, with the occupation spread widened beyond the base band and energy gamma a coiled spring rather than a clean entry. Several events are still to come: the Monday main oil market reopen and its gap risk, a Trump Mar-a-Lago news conference on the Iran strike, confirmation or denial of Khamenei&#x27;s status, and Iranian retaliation on UAE or tankers. The stress test settles on Pass, calling the abstention defensible given entropy 9/10 and a weekend gap, while noting that &#x27;priced in&#x27; and a +13% thin gap are contradictory, so this is genuine uncertainty, not edge.</p><p class="synopsis-para">The stress test frames the real danger as the no-position stance itself failing: if the Khamenei death and Hormuz closure prove true and oil gaps to $120+, the desk misses a generational energy move while hiding behind a crowded, priced-in narrative that the thin-tape gap contradicts. Weekend war spikes have historically mean-reverted hard once off-ramps emerge, as Abqaiq in 2019 reversed within weeks and the Jan-2020 Soleimani spike round-tripped in days, so both chase and rigid abstention can whipsaw. Official confirmation Khamenei is alive, a Trump presser signaling de-escalation, Hormuz reopening within 24-48h, or a Monday gap-and-crap would each collapse the war premium.</p></div></div>
+
+  <div class="grid-section"><div class="grid-col"><div class="col-tag">Intelligence · Risk 9/10</div><div class="col-title">US-Iran War Reignites Oil Spike</div><div class="seen-tag">&#8635; seen 1&times; in the last 30 days</div><div class="col-body">No new long. Flag high-risk. If forced to express, prefer XLE over crowded USO/BNO as a partial hedge, but CRISIS regime and 0% heat budget dictate no new position.</div><div class="sparkline"><div class="bar lo" style="height:20%"></div><div class="bar lo" style="height:45%"></div><div class="bar lo" style="height:30%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:90%"></div><div class="bar hi" style="height:100%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">The core &#x27;thesis&#x27; here is to avoid the trade, but the real risk is that the no-position stance itself fails if the Khamenei death and Hormuz closure prove true and oil gaps to $120+ — you miss a gener…</div><div class="conviction-tag">Pass — the abstention is defensible given entropy 9/10 and a weekend gap, but be honest that &#x27;priced in&#x27; and a +13% thin gap are contradictory, so this is genuine uncertainty, not edge.</div></div>
+<div class="grid-col"><div class="col-tag">Market Signal · Risk 8/10</div><div class="col-title">Crypto Deleveraging on Geopolitical Risk-Off</div><div class="col-body">No new long. Flag high-risk. Avoid fresh BTC/ETH exposure; the theme is crowded (seen 3x+) and mechanically unwinding.</div><div class="sparkline"><div class="bar lo" style="height:20%"></div><div class="bar lo" style="height:45%"></div><div class="bar lo" style="height:30%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:90%"></div><div class="bar hi" style="height:100%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">The &#x27;avoid/short-bias&#x27; view fails if the liquidation cascade is itself the capitulation bottom — $350M liquidated in 3 hours is a fast, mechanical flush that often marks local lows rather than the sta…</div><div class="conviction-tag">Quarter Size — avoiding fresh longs into an active cascade is prudent, but the thesis over-weights crowding and under-weights that forced-selling flushes frequently precede sharp reversals.</div></div>
+<div class="grid-col"><div class="col-tag">Macro View · Risk 8/10</div><div class="col-title">Equity Risk-Off Into Jobs Week</div><div class="col-body">No new long. Flag high-risk. Do not propose index longs; if expressing defense, note that UUP/safe-haven dollar is already crowded (seen 4x) so prefer cash.</div><div class="sparkline"><div class="bar lo" style="height:20%"></div><div class="bar lo" style="height:45%"></div><div class="bar lo" style="height:30%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:90%"></div><div class="bar hi" style="height:100%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">A 4-day Dow drawdown of under 1%/day is shallow, orderly de-risking, not a phase transition — calling for &#x27;no new longs&#x27; into a weekend war gap risks selling the hole right before a relief rally if th…</div><div class="conviction-tag">Half Size — caution into a war weekend plus jobs week is reasonable, but a sub-1%/day orderly pullback is weak evidence for an imminent forced-de-risking phase transition.</div></div>
+<div class="grid-col"><div class="col-tag">Geopolitical · Risk 7/10</div><div class="col-title">AI Capex Durability and Semiconductor Dispersion</div><div class="seen-tag">&#8635; seen 1&times; in the last 30 days</div><div class="col-body">No new long in CRISIS. Note QQQ/SMH are crowded (seen 2x+). NVDA P/E compression (54x to &lt;15x on tripled revenue) is a genuinely new valuation catalyst but does not override regime — hold, do not add.</div><div class="sparkline"><div class="bar mid-hi" style="height:60%"></div><div class="bar lo" style="height:45%"></div><div class="bar mid-hi" style="height:70%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:65%"></div><div class="bar hi" style="height:75%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">This is the weakest case for inaction: by the narrative&#x27;s own admission, NVDA at &lt;15x P/E on tripled revenue with flat price is a genuinely new, asymmetric fundamental setup — suspending it entirely b…</div><div class="conviction-tag">Half Size — the regime filter justifies not loading up, but a &lt;15x P/E on tripled revenue is strong enough that a starter position is more defensible than a full pass.</div></div>
+<div class="grid-col"><div class="col-tag">Canada / FX · Risk 6/10</div><div class="col-title">Taiwan Strait Strategic Risk Backdrop</div><div class="col-body">No new long. Flag as a slow-burn tail-risk hedge candidate only; no Canadian content present in feeds, so this serves as the 5th narrative. Monitor rather than trade.</div><div class="sparkline"><div class="bar mid-hi" style="height:60%"></div><div class="bar lo" style="height:45%"></div><div class="bar mid-hi" style="height:70%"></div><div class="bar mid-hi" style="height:55%"></div><div class="bar hi" style="height:80%"></div><div class="bar mid-hi" style="height:65%"></div><div class="bar hi" style="height:75%"></div></div><div class="bear-label">Bear Case</div><div class="bear-body">This is a single-source analytical thought piece being elevated to a &#x27;narrative&#x27; largely as a placeholder for absent Canadian content — there is no tradable catalyst, no price dislocation, and no chan…</div><div class="conviction-tag">Pass — correct to monitor only; there is no trigger, no dislocation, and no instrument with acceptable carry, so any expression is pure premium bleed.</div></div></div>
+
+  <div class="thought-block">
+    <div class="thought-rule"></div>
+    <div>
+      <div class="thought-label">Top Trade Hypothesis</div>
+      <div class="thought-q">No new long. Flag high-risk. If forced to express, prefer XLE over crowded USO/BNO as a partial hedge, but CRISIS regime and 0% heat budget dictate no new position.</div>
+      <div class="thought-body">Monday main oil market reopen (gap risk), Trump Mar-a-Lago news conference on Iran strike, Confirmation/denial of Khamenei status, Iranian retaliation on UAE/tankers</div>
+      <div class="thought-bear-label">Bear Case</div>
+      <div class="thought-bear">The core &#x27;thesis&#x27; here is to avoid the trade, but the real risk is that the no-position stance itself fails if the Khamenei death and Hormuz closure prove true and oil gaps to $120+ — you miss a generational energy move while hiding behind a &#x27;crowded/priced-in&#x27; narrative that contradicts a +13% thin-tape gap (the exact opposite of &#x27;already priced&#x27;). Weekend oil spikes on war have historically mean-reverted hard once de-escalation or diplomatic off-ramps emerge (2019 Abqaiq reversed within weeks, Jan-2020 Soleimani spike fully round-tripped in days), so both the long chase AND the rigid abstention can whipsaw you.</div>
+      <div class="thought-conviction">Pass — the abstention is defensible given entropy 9/10 and a weekend gap, but be honest that &#x27;priced in&#x27; and a +13% thin gap are contradictory, so this is genuine uncertainty, not edge.</div>
+    </div>
+  </div>
+
+  <div class="trading-section"><div class="trading-label">Quantitative Signal Analysis</div><div class="trading-grid"><div class="tc-card"><div class="tc-header"><span class="tc-sym">META</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$703.13<span class="tc-trend up">&#9650; UP</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-in">IN</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+2.30%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">64.6</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.39 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.798 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$687.22 / $649.17</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$102</span></div><div class="tc-ts">2027-01-02 08:00:08</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">AAPL</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$337.33<span class="tc-trend down">&#9660; DOWN</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-neutral">NEUTRAL</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val down">-0.39%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">45.3</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.21 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.705 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$340.91 / $345.62</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$373</span></div><div class="tc-ts">2027-01-02 08:00:09</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">AMZN</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$270.02<span class="tc-trend up">&#9650; UP</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+6.99%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">79.2</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.24 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.648 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$262.29 / $258.90</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$313</span></div><div class="tc-ts">2027-01-02 08:00:10</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">NFLX</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$62.34<span class="tc-trend down">&#9660; DOWN</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-neutral">NEUTRAL</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+0.73%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">57.5</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.31 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.861 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$61.32 / $61.80</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$152</span></div><div class="tc-ts">2027-01-02 08:00:10</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">GOOGL</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$281.25<span class="tc-trend down">&#9660; DOWN</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+4.61%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">58.8</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.30 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.643 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$281.59 / $287.92</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$187</span></div><div class="tc-ts">2027-01-02 08:00:11</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">WMT</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$123.21<span class="tc-trend down">&#9660; DOWN</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-neutral">NEUTRAL</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val down">-0.77%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">44.5</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.14 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.669 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$123.61 / $124.97</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$842</span></div><div class="tc-ts">2027-01-02 08:00:12</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">NU</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$12.73<span class="tc-trend up">&#9650; UP</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-in">IN</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+0.87%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">60.2</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.45 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.657 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$12.67 / $12.54</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$79</span></div><div class="tc-ts">2027-01-02 08:00:12</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">BTC-USD</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$46,960<span class="tc-trend down">&#9660; DOWN</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+1.19%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">49.7</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.47 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.659 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$47,297.93 / $52,615.05</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$75</span></div><div class="tc-ts">2027-01-02 08:00:13</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">NVDA</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$134.85<span class="tc-trend down">&#9660; DOWN</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+5.74%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">58.8</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.69 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.511 <span class="tc-badge">LOW</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$134.68 / $160.98</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$39</span></div><div class="tc-ts">2027-01-02 08:00:13</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">AVGO</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$386.85<span class="tc-trend up">&#9650; UP</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+10.28%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">75.0</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.56 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.807 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$364.08 / $342.93</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$52</span></div><div class="tc-ts">2027-01-02 08:00:14</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">MU</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$680.03<span class="tc-trend down">&#9660; DOWN</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val down">-10.14%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">45.9</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.81 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.792 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$746.50 / $760.76</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$21</span></div><div class="tc-ts">2027-01-02 08:00:15</div></div>
+<div class="tc-card"><div class="tc-header"><span class="tc-sym">TSLA</span><span class="tc-rec rec-out">OUT</span></div><div class="tc-price">$389.99<span class="tc-trend down">&#9660; DOWN</span></div><div class="tc-row"><span class="tc-lbl">Entropy Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Price Signal</span><span class="tc-val"><span class="tc-rec rec-out">OUT</span></span></div><div class="tc-row"><span class="tc-lbl">Momentum</span><span class="tc-val up">+11.69%</span></div><div class="tc-row"><span class="tc-lbl">RSI</span><span class="tc-val">79.9</span></div><div class="tc-row"><span class="tc-lbl">Temperature</span><span class="tc-val">0.50 <span class="tc-badge">HIGH</span></span></div><div class="tc-row"><span class="tc-lbl">Entropy</span><span class="tc-val">0.710 <span class="tc-badge">MEDIUM</span></span></div><div class="tc-row"><span class="tc-lbl">MA20 / MA50</span><span class="tc-val">$379.74 / $384.74</span></div><div class="tc-row"><span class="tc-lbl">Position Size</span><span class="tc-val">$70</span></div><div class="tc-ts">2027-01-02 08:00:15</div></div></div></div>
+
+  <div class="regime-panel"><div class="regime-panel-label">Thermodynamic Regime &mdash; SPY (T 20-bar &middot; shape 60-bar &middot; detector v2)</div><div class="regime-badge-row"><span class="regime-badge" style="color:#ff4060;border-color:#ff406040;background:#ff406012">CRISIS</span><span class="regime-desc">High T &middot; High S &mdash; block entries</span></div><div class="regime-metrics"><div class="rm"><div class="rm-lbl">Temperature</div><div class="rm-val" style="color:#ff4060">20.4%</div><div class="rm-sub">base 15%</div></div><div class="rm"><div class="rm-lbl">Entropy</div><div class="rm-val">2.141</div><div class="rm-sub">base 2.50</div></div><div class="rm"><div class="rm-lbl">KL Divergence</div><div class="rm-val" style="color:#c8d4f0">0.0187</div><div class="rm-sub">within bounds</div></div><div class="rm"><div class="rm-lbl">Signal Mult</div><div class="rm-val">0.00&times;</div><div class="rm-sub">applied to signals</div></div><div class="rm"><div class="rm-lbl">Heat Budget</div><div class="rm-val">0%</div><div class="rm-sub">remaining</div></div></div></div>
+
+  
+
+  <div class="footer">
+    <div class="footer-left"><span>@redhoodcapital</span> &nbsp;&middot;&nbsp; Not financial advice</div>
+    <div class="footer-right">
+      <span class="footer-tag active">AI</span>
+      <span class="footer-tag">MACRO</span>
+      <span class="footer-tag">CRYPTO</span>
+      <span class="footer-tag">SIGNALS</span>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var grid = document.getElementById('tweetGrid');
+  if (grid) {
+    var cards   = Array.prototype.slice.call(grid.querySelectorAll('.tweet-embed'));
+    var search  = document.getElementById('cardSearch');
+    var cited   = document.getElementById('citedToggle');
+    var acct    = document.getElementById('acctFilter');
+    var sortSel = document.getElementById('sortSel');
+    var count   = document.getElementById('cardCount');
+    var citedOnly = false;
+
+    // Populate the account dropdown from the cards present.
+    var seen = {};
+    cards.forEach(function(c){ var h = c.getAttribute('data-handle'); if (h) seen[h] = 1; });
+    Object.keys(seen).sort().forEach(function(h){
+      var o = document.createElement('option'); o.value = h; o.textContent = '@' + h; acct.appendChild(o);
+    });
+
+    function apply(){
+      var q = (search.value || '').toLowerCase().trim();
+      var a = acct.value;
+      var shown = 0;
+      cards.forEach(function(c){
+        var ok = true;
+        if (q && c.getAttribute('data-search').indexOf(q) < 0) ok = false;
+        if (a && c.getAttribute('data-handle') !== a) ok = false;
+        if (citedOnly && c.getAttribute('data-cited') !== '1') ok = false;
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      count.textContent = shown + ' / ' + cards.length + ' shown';
+    }
+    function sortCards(){
+      var mode = sortSel.value;
+      cards.slice().sort(function(x, y){
+        if (mode === 'handle') return x.getAttribute('data-handle').localeCompare(y.getAttribute('data-handle'));
+        return y.getAttribute('data-ts').localeCompare(x.getAttribute('data-ts'));
+      }).forEach(function(c){ grid.appendChild(c); });
+    }
+
+    search.addEventListener('input', apply);
+    acct.addEventListener('change', apply);
+    cited.addEventListener('click', function(){
+      citedOnly = !citedOnly; cited.classList.toggle('on', citedOnly); apply();
+    });
+    sortSel.addEventListener('change', function(){ sortCards(); apply(); });
+    apply();
+  }
+
+  // Live data-age readout: "T+Xh Ym" since the run timestamp.
+  var age = document.getElementById('dataAge');
+  if (age) {
+    var t0 = new Date(age.getAttribute('data-runts')).getTime();
+    var tick = function(){
+      if (!t0 || isNaN(t0)) { age.textContent = 'live'; return; }
+      var s = Math.max(0, Math.floor((Date.now() - t0) / 1000));
+      var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+      age.textContent = 'T+' + (h ? h + 'h ' : '') + m + 'm';
+    };
+    tick(); setInterval(tick, 30000);
+  }
+})();
+</script>
+</body>
+</html>
